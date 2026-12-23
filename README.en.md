@@ -12,14 +12,18 @@ This guide is for **AssetEditor v0.81 on Windows**. We’ll call it AE. Git Mana
 
 ## Step 1 · Install the plugin in AE
 
-1. [Download git-manager-0.3.5.zip](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/releases/download/v0.3.5/git-manager-0.3.5.zip). **Leave it zipped.** Remember where you saved it, usually in Downloads.
-2. Open AE. Click **File → Settings** at the top left. Choose **Plugins**, then **Browse**.
-3. Click **Install from file…** at the top right. Pick the ZIP. Wait for AE to finish reading it, then click **Save**.
+1. Open AE. Click **File → Settings** at the top left. Choose **Plugins**, then **Browse**.
+2. Type **Git Manager** in the search box. Select **Git Manager** in the list and click **Install**.
+3. Wait for the download to finish. When you see **Needs a restart**, click **Save**.
 4. Save your work, close AE and open it again.
 
 **Did it work?** Go to **File → Settings → Plugins → Installed**. Look for **Git Manager** with the word **Loaded**. You should also see a **Git Manager** tab next to **File Explorer** at the top left of the main window.
 
-> Seeing several files on the [release page](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/releases/tag/v0.3.5)? Pick just `git-manager-0.3.5.zip`. Skip `plugin.json` and both **Source code** downloads.
+**Can’t find it?** Click **Refresh**. If it still doesn’t appear, follow the steps below. If it’s already installed, skip to Step 2.
+
+1. [Download git-manager-0.3.5.zip](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/releases/download/v0.3.5/git-manager-0.3.5.zip). **Leave it zipped.** This is the only file you need from the [release page](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/releases/tag/v0.3.5).
+2. Go back to **File → Settings → Plugins → Browse**. Click **Install from file…** at the top right and pick the ZIP.
+3. Wait for AE to finish reading the file, then click **Save**. Save your work, restart AE and check for **Loaded** as described above.
 
 ## Step 2 · Check for Git
 

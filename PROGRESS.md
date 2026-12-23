@@ -1,11 +1,19 @@
 # Git Manager 开发进度
 
+## v0.3.5 收尾 · 2026-12-24
+
+- **正式交付**　[发布标签 v0.3.5](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/releases/tag/v0.3.5) 对应提交 `ae024ed6e7936ff84fbb58fa9818a0d4d5257b43`。[正式构建](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/actions/runs/51296313813)通过 43 项测试，已核对 GitHub 构建来源证明。正式 ZIP 为 `git-manager-0.3.5.zip`，162,110 字节，SHA-256 为 `6016e6fe401af4da2cdb05a662eb6616eb0792f967ecd33894ce9f9935ea7936`。
+- **市场与说明**　[官方收录 PR #8](https://github.com/TheAssetEditorGroup/TheAssetEditor-Plugins/pull/8) 已合并。[在线清单](https://theasseteditorgroup.github.io/TheAssetEditor-Plugins/plugins.json)中的 `git-manager` 版本、宿主、提交和下载地址与正式发布一致。按清单链接下载的 ZIP 与本地正式包大小和哈希一致。[中文指南](README.md)、[英文指南](README.en.md)和[个人插件目录](https://github.com/Szy-Cathay/TheAssetEditor-Plugin)已补充市场安装入口，保留 ZIP 安装方式。
+- **验收与安装**　用户已验收 0.3.5 测试版，并批准下节所述的安装流程调整。正式包已在隔离的 AE v0.81 宿主验证安装、覆盖安装、加载和本地 Git 操作。日用 AE 的插件目录内 4 个文件与正式 ZIP 逐一匹配，启动日志确认注册 `git-manager` 0.3.5。收尾时未在桌面重复点击市场安装，也未实际通过 WinGet 安装 Git。
+- **本机保留**　正式 ZIP 和清单位于 `packages/release/0.3.5/`。安装与发布核验记录、测试备份和原 JadeGuard 示例留在本机，示例的 `armour.lua` 合并冲突保持原样。下方旧记录中的测试包、临时预览、开发副本和构建缓存已移入回收站，旧路径仅供追溯。
+- **换设备接续**　日常使用按[安装指南](README.md)操作。开发时克隆本仓库的 `main`，按指南末尾的「重建和验证」初始化固定到 v0.81 的子模块、构建并测试。需要复刻正式包源码时先检出 `v0.3.5`。用 [new-demo.ps1](scripts/new-demo.ps1) 生成独立示例。当前版本的本地 Git 功能已交付，远程拉取、推送及 GitHub 账号管理留待后续立项。
+
 ## v0.3.5 正式版 · 2026-12-23
 
 版本标签 `v0.3.5`，插件 ID `git-manager`，适配正式版 AE v0.81（`55ccbcb58f4a58337b276973e9e2cffe086cc429`）。本版支持本地 Git 管理。远程拉取、推送和 GitHub 账号功能未包含在内。
 
 - 用户已验收 0.3.5 测试版，并确认发布前的安装流程调整。保留经授权的系统 WinGet 安装。备用入口只打开 Git 官方下载页，安装由用户在 AE 外完成。删除直接下载及启动安装程序的代码，同步更新清单和四种语言的界面文案。Git 仓库操作逻辑不变。
-- 修改后 Release 构建、43 项测试和解压件离屏宿主验证通过。安装流程使用模拟的安装器和浏览器，未实际安装 Git。已核对官网下载页及备用入口预览。本机开发测试包 `GitManager-0.3.5-AE0.81-test-release.zip` 的 SHA-256 为 `2F0B8B72F3D53D4CC00B1595683C46EF0CDF66FD38B9568DE31CD7F10A0D48B8`，保留原验收包供对照。
+- 修改后 Release 构建、43 项测试和解压件离屏宿主验证通过。安装流程使用模拟的安装器和浏览器，未实际安装 Git。已核对官网下载页及备用入口预览。当时的开发测试包 `GitManager-0.3.5-AE0.81-test-release.zip` 的 SHA-256 为 `2F0B8B72F3D53D4CC00B1595683C46EF0CDF66FD38B9568DE31CD7F10A0D48B8`。
 - 从 [正式发布页](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/releases/tag/v0.3.5)下载 `git-manager-0.3.5.zip`，以正式附件的 GitHub 来源证明和校验值为准。正式附件由标签触发 [AE 共享工作流](.github/workflows/build.yml)重新构建，根目录直接含清单。市场收录状态以 [AE 在线目录](https://theasseteditorgroup.github.io/TheAssetEditor-Plugins/)为准。
 - 换设备时克隆仓库并按 [README](README.md) 初始化子模块、构建和测试。开发验证请生成独立 JadeGuard 示例。本机配置、临时示例和测试 ZIP 不随源码同步。
 

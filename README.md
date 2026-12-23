@@ -12,14 +12,18 @@
 
 ## 第一步　把插件装进 AE
 
-1. [点这里下载 git-manager-0.3.5.zip](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/releases/download/v0.3.5/git-manager-0.3.5.zip)。**不要解压。** 记住文件放在哪儿，通常在「下载」里。
-2. 打开 AE，点左上角 **文件 → 设置**。点 **插件**，再点 **浏览**。
-3. 点右上角的 **从文件安装…**，选中刚才的 ZIP。等安装提示结束，点 **保存**。
+1. 打开 AE，点左上角 **文件 → 设置**。点 **插件**，再点 **浏览**。
+2. 在搜索框里输入 **Git Manager**。点一下搜到的 **Git Manager**，再点 **安装**。
+3. 等下载完成，看到 **需要重启**，点 **保存**。
 4. 保存手头的工作，关掉 AE，再重新打开。
 
 **装好了吗？** 打开 **文件 → 设置 → 插件 → 已安装**。找到 **Git Manager**，看到 **已加载** 就成功了。主窗口左上方的「Pack 文件浏览器」旁边会多一个 **Git 管理器** 标签。
 
-> 在[发布页](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/releases/tag/v0.3.5)看到好几个文件？只选 `git-manager-0.3.5.zip`。不用下载 `plugin.json` 或 `Source code`。
+**搜不到？** 先点 **刷新**。如果还是找不到，可以用下面的办法。已经装好的直接去第二步。
+
+1. [点这里下载 git-manager-0.3.5.zip](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/releases/download/v0.3.5/git-manager-0.3.5.zip)。**不要解压。** 在[发布页](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/releases/tag/v0.3.5)只需要这个 ZIP。
+2. 回到 **文件 → 设置 → 插件 → 浏览**，点右上角的 **从文件安装…**，选中刚才的 ZIP。
+3. 等 AE 读完文件，点 **保存**。保存手头的工作，重启 AE，再按上面的方法检查是否装好。
 
 ## 第二步　看看电脑里有没有 Git
 
