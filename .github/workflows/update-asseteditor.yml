@@ -1,0 +1,24 @@
+# Opens a pull request that moves the plugin to a newer AssetEditor. Start it from the Actions tab.
+name: Update AssetEditor
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: AssetEditor release tag (leave empty for the newest release)
+        type: string
+
+# id-token and attestations are for the release job in the Build workflow it calls. That job doesn't run here, but
+# GitHub still wants the permissions it asks for.
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+  attestations: write
+
+jobs:
+  update:
+    # Pinned to a version of the shared workflow. Dependabot opens a pull request when there's a newer one.
+    uses: TheAssetEditorGroup/TheAssetEditor-Plugins/.github/workflows/update-asseteditor.yml@b86c2cfc313e0678e97a37e512a30cb796136851 # v1.0.0
+    with:
+      version: ${{ inputs.version }}

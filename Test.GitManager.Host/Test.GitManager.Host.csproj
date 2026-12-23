@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(AeRoot)AssetEditor.Hosting\AssetEditor.Hosting.csproj" />
+    <PackageReference Include="Moq" Version="4.20.72" />
+    <Content Include="$(AeRoot)AssetEditor\Language_*.json" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(AeRoot)AssetEditor\Themes\ColourDictionaries\*.xaml;$(AeRoot)AssetEditor\Themes\ControlColours.xaml" Link="Themes\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,6 @@
+<Project>
+  <!-- WPF removes System.IO from the SDK's implicit usings after Directory.Build.props. -->
+  <ItemGroup Condition="'$(AeRoot)' != ''">
+    <Using Include="System.IO" />
+  </ItemGroup>
+</Project>

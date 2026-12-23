@@ -1,0 +1,21 @@
+# Builds and tests pushes to the main branch and pull requests. Pushing a version tag, such as v1.2.0, also publishes a release.
+name: Build
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+# The release job publishes the release and attests its zip, which the plugin list needs. The build job, which runs the
+# plugin's code, only gets to read.
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  plugin:
+    # Pinned to a version of the shared workflow. Dependabot opens a pull request when there's a newer one.
+    uses: TheAssetEditorGroup/TheAssetEditor-Plugins/.github/workflows/build-plugin.yml@b86c2cfc313e0678e97a37e512a30cb796136851 # v1.0.0

@@ -1,0 +1,118 @@
+<UserControl x:Class="Editors.GitManager.GitPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:l="clr-namespace:Shared.Ui.Common;assembly=Shared.Ui"
+    xmlns:local="clr-namespace:Editors.GitManager"
+    Background="{DynamicResource App.Background}" Foreground="{DynamicResource Window.Static.Foreground}"
+    UseLayoutRounding="True" SnapsToDevicePixels="True" HorizontalContentAlignment="Stretch">
+    <UserControl.Resources><ResourceDictionary Source="GitStyles.xaml"/></UserControl.Resources>
+    <ScrollViewer x:Name="PanelScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+        <!-- Keep the host's scrollbar width in both states. Hidden still participates
+             in measure, so expansion never changes the available text width. -->
+        <ScrollViewer.Template>
+            <ControlTemplate TargetType="ScrollViewer">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" Content="{TemplateBinding Content}"
+                        ContentTemplate="{TemplateBinding ContentTemplate}" CanContentScroll="{TemplateBinding CanContentScroll}"/>
+                    <ScrollBar Grid.Column="1" x:Name="PART_VerticalScrollBar" Orientation="Vertical" Visibility="Hidden"
+                        Minimum="0" Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}"
+                        Value="{Binding VerticalOffset, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"/>
+                </Grid>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="ComputedVerticalScrollBarVisibility" Value="Visible">
+                        <Setter TargetName="PART_VerticalScrollBar" Property="Visibility" Value="Visible"/>
+                    </Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate>
+        </ScrollViewer.Template>
+        <StackPanel x:Name="PanelBody" Margin="10,8,4,10">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" local:HostStyle.Layer="{StaticResource Tool}" Width="28" Padding="4" Margin="6,0,0,0"
+                        Command="{Binding RefreshCommand}" IsEnabled="{Binding CanRefresh}"
+                        AutomationProperties.Name="{l:Loc GitManager.RefreshAll}" ToolTip="{l:Loc GitManager.RefreshAll}">
+                    <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                          Data="M 13,6 A 6,6 0 1 0 13,10 M 9,6 L 13,6 13,2" Width="16" Height="16"/>
+                </Button>
+                <Path DockPanel.Dock="Left" Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center"
+                      Fill="{DynamicResource ABrush.ColourfulGlyph.Static}" Data="M 0,2 L 6,2 8,4 16,4 16,14 0,14 Z"/>
+                <TextBlock Style="{StaticResource Heading}" Text="{Binding ProjectName}" ToolTip="{Binding ProjectPath}"/>
+            </DockPanel>
+            <TextBlock Text="{Binding ProjectLabel}" ToolTip="{Binding ProjectPath}" Style="{StaticResource Path}" Margin="0,2,0,0"
+                       Visibility="{Binding HasProject, Converter={StaticResource Show}}"/>
+            <StackPanel Visibility="{Binding HasRepo, Converter={StaticResource Show}}" Margin="0,10,0,0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Revision}" VerticalAlignment="Center" FontFamily="Consolas"
+                               Margin="8,0,0,0" Opacity="0.85"/>
+                    <Path Style="{StaticResource BranchGlyph}"/>
+                    <TextBlock Text="{Binding Branch}" FontWeight="SemiBold" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" ToolTip="{Binding Branch}"/>
+                </DockPanel>
+                <TextBlock Text="{Binding RepoLabel}" ToolTip="{Binding RepoPath}" Style="{StaticResource Path}" Margin="0,5,0,0"
+                           Visibility="{Binding ShowRepoPath, Converter={StaticResource Show}}"/>
+                <TextBlock Text="{Binding RemoteInfo}" Style="{StaticResource Detail}" Margin="0,4,0,0"/>
+            </StackPanel>
+            <TextBlock Text="{Binding Hint}" TextWrapping="Wrap" Margin="0,8,0,0">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource Detail}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasChangesView}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+            <Button local:HostStyle.Layer="{StaticResource Primary}" Margin="0,10,0,0" Visibility="{Binding CanInitialize, Converter={StaticResource Show}}"
+                    Command="{Binding InitializeCommand}" Content="{l:Loc GitManager.Init}"/>
+            <Border Margin="0,9,0,0" BorderThickness="3,0,0,0" BorderBrush="#D99B37" Padding="8,3,3,3"
+                    Visibility="{Binding HasWarning, Converter={StaticResource Show}}">
+                <TextBlock TextWrapping="Wrap" Text="{Binding Warning}"/>
+            </Border>
+            <TextBlock Text="{Binding Notice}" Margin="0,6,0,0" TextWrapping="Wrap" Visibility="{Binding HasNotice, Converter={StaticResource Show}}"/>
+            <local:ChangeList Margin="0,9,0,0" Visibility="{Binding HasChangesView, Converter={StaticResource Show}}"/>
+            <Border Style="{StaticResource Divider}"/>
+            <Expander x:Name="EnvironmentDetails" IsExpanded="False" HorizontalContentAlignment="Stretch"
+                      Visibility="{Binding Ready, Converter={StaticResource Show}}">
+                <Expander.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="7" Height="7" Margin="1,0,8,0" Fill="#39AC78"/>
+                        <TextBlock Text="{Binding GitTitle}" VerticalAlignment="Center" ToolTip="{Binding GitPath}"/>
+                    </StackPanel>
+                </Expander.Header>
+                <StackPanel Margin="4,5,4,0">
+                    <TextBlock Text="{Binding GitPath}" Style="{StaticResource Path}" Margin="0,2,0,6"/>
+                    <DockPanel Margin="0,2">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Lfs}" Margin="6,0,0,0"/>
+                        <TextBlock Text="Git LFS" Style="{StaticResource Detail}"/>
+                    </DockPanel>
+                    <DockPanel Margin="0,2">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Manager}" Margin="6,0,0,0"/>
+                        <TextBlock Text="Git Credential Manager" Style="{StaticResource Detail}"/>
+                    </DockPanel>
+                </StackPanel>
+            </Expander>
+            <TextBlock Text="{Binding GitTitle}" TextWrapping="Wrap">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource Heading}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Ready}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+            <StackPanel Visibility="{Binding CanInstall, Converter={StaticResource Show}}">
+                <Button local:HostStyle.Layer="{StaticResource Primary}" Command="{Binding InstallCommand}" Margin="0,8,0,0">
+                    <TextBlock Text="{Binding InstallText}" TextWrapping="Wrap" TextAlignment="Center"/>
+                </Button>
+                <Button local:HostStyle.Layer="{StaticResource Command}" Command="{Binding SetupCommand}" Margin="0,6,0,0"
+                        Visibility="{Binding CanUseSetup, Converter={StaticResource Show}}">
+                    <TextBlock Text="{l:Loc GitManager.Setup}" TextWrapping="Wrap" TextAlignment="Center"/>
+                </Button>
+                <TextBlock Text="{l:Loc GitManager.Manual}" Style="{StaticResource Detail}" Margin="0,7,0,0"/>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

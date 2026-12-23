@@ -1,0 +1,11 @@
+bin/
+obj/
+DevPlugins/
+TestResults/
+.local/
+packages/
+package/
+.vs/
+*.user
+*.suo
+*.binlog

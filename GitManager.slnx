@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Editors.GitManager/Editors.GitManager.csproj" />
+  <Project Path="Test.GitManager/Test.GitManager.csproj" />
+  <Project Path="Test.GitManager.Host/Test.GitManager.Host.csproj" />
+</Solution>

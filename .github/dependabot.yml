@@ -1,0 +1,11 @@
+# Opens a pull request when the shared workflows in TheAssetEditor-Plugins have a new version, and for the other actions
+# the workflows use. Merge it: the plugin list can start to need what a newer workflow does.
+version: 2
+updates:
+- package-ecosystem: github-actions
+  directory: /
+  schedule:
+    interval: weekly
+  groups:
+    workflows:
+      patterns: ['*']
