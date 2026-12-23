@@ -87,6 +87,6 @@ dotnet test Test.GitManager -c Release --no-build
 
 [打包脚本](scripts/package-test.ps1)重新构建并运行测试，只把清单、插件 DLL 和依赖清单打入 `packages/test/`。回读 ZIP 后用 v0.81 的文件夹插件加载器从解压目录启动插件，离屏验证侧栏、仓库管理窗口、文件监听、分支切换、标签、贮藏及合并冲突。测试使用真实 Git 和独立仓库，确认操作由程序模拟。仓库和预览位于系统临时目录、构建目录或 `.local/`。测试不安装插件或 Git，不启动日用 AE。
 
-若 AE 正在使用 `DevPlugins` 里的旧版本，可单独运行 `.\scripts\package-test.ps1 -Isolated`。它将本次开发副本放在 `.local/verify-*/DevPlugins/`，保留根目录 `run.cmd` 当前使用的插件。关闭 AE 后重新执行普通 Release 构建即可更新根目录的开发副本。
+解决方案包含插件和单元测试。打包脚本另行串行构建离屏宿主，避免 MonoGame 同时写入同一个字体资源。若 AE 正在使用 `DevPlugins` 里的旧版本，可单独运行 `.\scripts\package-test.ps1 -Isolated`。它将本次开发副本放在 `.local/verify-*/DevPlugins/`，保留根目录 `run.cmd` 当前使用的插件。关闭 AE 后重新执行普通 Release 构建即可更新根目录的开发副本。
 
 正式包由 [AE 共享构建工作流](.github/workflows/build.yml)根据版本标签构建并附加来源证明。项目采用 [MIT 许可](LICENSE)。更多信息见 [进度和接续说明](PROGRESS.md)。

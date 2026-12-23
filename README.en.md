@@ -42,4 +42,4 @@ dotnet test Test.GitManager -c Release --no-build
 .\scripts\package-test.ps1 -Isolated
 ```
 
-The submodule pins AE v0.81. The local test ZIP has an extra folder for development. The [release workflow](.github/workflows/build.yml) builds a ZIP with a root manifest and a provenance attestation from the matching version tag. See the [MIT license](LICENSE).
+The submodule pins AE v0.81. The solution includes the plugin and unit tests. The packaging script separately builds the offline host on a single build node to prevent concurrent writes to MonoGame content. The local test ZIP has an extra folder for development. The [release workflow](.github/workflows/build.yml) builds a ZIP with a root manifest and a provenance attestation from the matching version tag. See the [MIT license](LICENSE).

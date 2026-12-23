@@ -18,6 +18,10 @@ try {
     if ($LASTEXITCODE) { throw 'Build failed.' }
     dotnet test Test.GitManager -c Release --no-build --nologo
     if ($LASTEXITCODE) { throw 'Tests failed.' }
+    # Only the offline host needs GameWorld. Serialize its MonoGame content builds
+    # so concurrent configurations cannot write the same .xnb files.
+    dotnet build Test.GitManager.Host/Test.GitManager.Host.csproj -c Release --nologo -clp:ErrorsOnly -m:1
+    if ($LASTEXITCODE) { throw 'Offline host build failed.' }
     $folder = Join-Path $plugins 'git-manager'
     $manifest = Get-Content -Raw -LiteralPath (Join-Path $folder 'plugin.json') | ConvertFrom-Json
     if ($manifest.id -cne 'git-manager' -or $manifest.assetEditorVersion -ne '0.81.0' -or
