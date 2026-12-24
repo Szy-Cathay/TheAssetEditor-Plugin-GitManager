@@ -29,7 +29,13 @@ public sealed class GitManagerPlugin : AssetEditorPlugin
         registrar.AddMenuItem<RefreshGit>("Git", "GitManager.RefreshAll");
         registrar.AddMenuItem<HistoryGit>("Git", "GitManager.History");
         registrar.AddMenuItem<ManageGit>("Git", "GitManager.Manage");
+        registrar.AddMenuItem<RemoteCommand>("Git", "GitManager.RemoteTitle");
     }
+}
+
+internal sealed class RemoteCommand(GitPanelModel model) : IAeCommand
+{
+    public void Execute() => model.OpenRemote();
 }
 
 internal sealed class ManageGit(GitPanelModel model) : IAeCommand

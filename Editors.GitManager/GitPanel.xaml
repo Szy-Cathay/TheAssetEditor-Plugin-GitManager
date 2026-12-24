@@ -54,8 +54,11 @@
                 </DockPanel>
                 <TextBlock Text="{Binding RepoLabel}" ToolTip="{Binding RepoPath}" Style="{StaticResource Path}" Margin="0,5,0,0"
                            Visibility="{Binding ShowRepoPath, Converter={StaticResource Show}}"/>
-                <TextBlock Text="{Binding RemoteInfo}" Style="{StaticResource Detail}" Margin="0,4,0,0"/>
+                <TextBlock Text="{Binding RemoteInfo}" Style="{StaticResource Path}" Margin="0,4,0,0"/>
             </StackPanel>
+            <Button local:HostStyle.Layer="{StaticResource Command}" Command="{Binding OpenRemoteCommand}"
+                    IsEnabled="{Binding CanRefresh}" Visibility="{Binding Ready, Converter={StaticResource Show}}"
+                    Margin="0,8,0,0" Content="{l:Loc GitManager.RemoteTitle}"/>
             <TextBlock Text="{Binding Hint}" TextWrapping="Wrap" Margin="0,8,0,0">
                 <TextBlock.Style>
                     <Style TargetType="TextBlock" BasedOn="{StaticResource Detail}">
@@ -71,6 +74,8 @@
                     Visibility="{Binding HasWarning, Converter={StaticResource Show}}">
                 <TextBlock TextWrapping="Wrap" Text="{Binding Warning}"/>
             </Border>
+            <Button Margin="0,6,0,0" Command="{Binding ExcludeMetadataCommand}" IsEnabled="{Binding CanExcludeMetadata}"
+                    Visibility="{Binding HasPackMetadata, Converter={StaticResource Show}}" Content="{l:Loc GitManager.ExcludeMetadata}"/>
             <TextBlock Text="{Binding Notice}" Margin="0,6,0,0" TextWrapping="Wrap" Visibility="{Binding HasNotice, Converter={StaticResource Show}}"/>
             <local:ChangeList Margin="0,9,0,0" Visibility="{Binding HasChangesView, Converter={StaticResource Show}}"/>
             <Border Style="{StaticResource Divider}"/>

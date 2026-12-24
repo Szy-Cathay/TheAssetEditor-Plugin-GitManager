@@ -49,14 +49,18 @@ internal sealed class GitDiscovery(IGitProcess process) : IGitDiscovery
         return null;
     }
 
-    private static IEnumerable<string> SystemCandidates()
+    internal static IEnumerable<string> OnPath(string file)
     {
         foreach (var target in new[] { EnvironmentVariableTarget.Process, EnvironmentVariableTarget.User, EnvironmentVariableTarget.Machine })
         {
             var value = Environment.GetEnvironmentVariable("PATH", target) ?? "";
             foreach (var part in value.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-                yield return Path.Combine(Environment.ExpandEnvironmentVariables(part.Trim('"')), "git.exe");
+                yield return Path.Combine(Environment.ExpandEnvironmentVariables(part.Trim('"')), file);
         }
+    }
+    private static IEnumerable<string> SystemCandidates()
+    {
+        foreach (var file in OnPath("git.exe")) yield return file;
         foreach (var key in new[] { @"HKEY_CURRENT_USER\SOFTWARE\GitForWindows", @"HKEY_LOCAL_MACHINE\SOFTWARE\GitForWindows",
                                      @"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\GitForWindows" })
         {

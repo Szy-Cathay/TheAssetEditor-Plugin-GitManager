@@ -5,8 +5,13 @@ using CommunityToolkit.Mvvm.Input;
 using Shared.Core.Events;
 using Shared.Core.PackFiles;
 using Shared.Core.PackFiles.Events;
+using Shared.Core.PackFiles.Utility;
 using Shared.Core.Services;
+#if AE_PROJECT_FILE
+using Shared.Core.Editors;
+#else
 using Shared.Core.ToolCreation;
+#endif
 
 namespace Editors.GitManager;
 
@@ -21,6 +26,7 @@ internal sealed partial class GitPanelModel : ObservableObject, IDisposable
     private readonly IGitDiscovery _discovery;
     private readonly ProjectProbe _probe;
     private readonly IGitInstaller _installer;
+    private readonly ISystemFolderContainerFactory? _folders;
     private readonly Dispatcher _ui = Dispatcher.CurrentDispatcher;
     private readonly DispatcherTimer _delay = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(350) };
     private readonly CancellationTokenSource _lifetime = new();
@@ -32,11 +38,14 @@ internal sealed partial class GitPanelModel : ObservableObject, IDisposable
     private Repository? _repository;
 
     public GitPanelModel(IPackFileService packs, IEditorManager editors, IGlobalEventHub events, GitSettings settings,
-        LocalizationManager text, IMessageDialogs dialogs, IGitDiscovery discovery, ProjectProbe probe, IGitInstaller installer)
+        LocalizationManager text, IMessageDialogs dialogs, IGitDiscovery discovery, ProjectProbe probe, IGitInstaller installer,
+        ISystemFolderContainerFactory? folders = null)
     {
+        _folders = folders;
         (_packs, _editors, _events, _settings, _text, _dialogs, _discovery, _probe, _installer) =
             (packs, editors, events, settings, text, dialogs, discovery, probe, installer);
         RefreshCommand = new RelayCommand(Refresh);
+        OpenRemoteCommand = new RelayCommand(OpenRemote);
         InstallCommand = new AsyncRelayCommand(() => Install(false));
         SetupCommand = new AsyncRelayCommand(() => Install(true));
         BindLocalCommands();
@@ -79,7 +88,12 @@ internal sealed partial class GitPanelModel : ObservableObject, IDisposable
     public string Revision => _changes is { } status
         ? status.Initial ? L("Unborn") : status.Head[..Math.Min(status.Head.Length, 10)]
         : _repository?.Commit ?? L("Unborn");
-    public string RemoteInfo => _repository?.Remotes is > 0 and var n ? L("Remotes", n) : L("Local");
+    public string RemoteInfo => _repository?.Remotes is > 0 and var n
+        ? _changes?.Upstream is string tracking && _changes.Branch != "(detached)"
+            ? _remoteSession.NeedsFetch(_repository.Root!, tracking) ? L("RefreshRemote") :
+                tracking + "    " + RemoteModel.FormatCounts(_changes, _text)
+            : L("Remotes", n)
+        : L("Local");
     public string Hint => _project.Kind switch
     {
         ProjectKind.None => L("Open"),
@@ -104,10 +118,12 @@ internal sealed partial class GitPanelModel : ObservableObject, IDisposable
             if (_unsaved) lines.Add(L("Unsaved"));
             if (!_project.GitExcluded) lines.Add(L("Exclusions"));
             if (_project.MetadataCount > 0) lines.Add(L("Metadata", _project.MetadataCount));
+            if (PendingLfs > 0) lines.Add(L("MissingAssets", PendingLfs));
             return string.Join("\n", lines);
         }
     }
     public bool HasWarning => Warning.Length > 0;
+    public int PendingLfs { get; private set; }
 
     public void Start()
     {
@@ -146,6 +162,7 @@ internal sealed partial class GitPanelModel : ObservableObject, IDisposable
         _unsaved = unsaved;
         OnPropertyChanged(nameof(HasWarning));
         OnPropertyChanged(nameof(Warning));
+        OnPropertyChanged(nameof(CanExcludeMetadata));
     }
 
     internal async Task RefreshAsync()
@@ -160,12 +177,13 @@ internal sealed partial class GitPanelModel : ObservableObject, IDisposable
         try
         {
             var current = Project.Capture(_packs.GetEditablePack());
-            if (current.Folder != _project.Folder)
+            if (current.Folder != _project.Folder || current.ProjectFile != _project.ProjectFile)
             {
                 _repository = null;
                 ResetLocal(current.Folder);
             }
             _project = current;
+            PendingLfs = 0;
             _unsaved = _editors.HasUnsavedChanges();
             var preferred = _settings.PreferredGit;
             OnPropertyChanged(string.Empty);
@@ -178,9 +196,14 @@ internal sealed partial class GitPanelModel : ObservableObject, IDisposable
                 ? await Task.Run(() => _probe.Inspect(git.Path, folder, token), token) : null;
             token.ThrowIfCancellationRequested();
             _repository = repository;
-            var local = repository?.Root is { } root ? new LocalGit(_probe.Process, git!.Path, current.Folder!, root) : null;
+            var local = repository?.Root is { } root ? new LocalGit(_probe.Process, git!.Path, current.Folder!, root) { ProjectFile = current.ProjectFile! } : null;
             var changes = local == null ? null : await Task.Run(() => local.Status(token), token);
+            int? missing = null;
+            if (local != null && repository?.Kind == RepoKind.Root && git!.HasLfs &&
+                File.Exists(Path.Combine(local.Root, ".gitattributes")))
+                missing = await Task.Run(() => new RemoteGit(_probe.Process, git.Path, local.Root).PendingAssets(token), token);
             token.ThrowIfCancellationRequested();
+            PendingLfs = missing ?? 0;
             if (_local?.Root != local?.Root && _local != null) ResetLocal(current.Folder);
             _local = local;
             SetChanges(changes);

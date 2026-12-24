@@ -55,6 +55,26 @@ public partial class RepositoryView : UserControl
     }
 }
 
+public partial class ProjectToolsView : UserControl
+{
+    public ProjectToolsView()
+    {
+        InitializeComponent();
+        ProjectList.TargetUpdated += ListSelection.SyncRow;
+    }
+}
+
+public partial class RemoteView : UserControl
+{
+    public RemoteView()
+    {
+        InitializeComponent();
+        RemoteList.TargetUpdated += ListSelection.SyncRow;
+        BranchList.TargetUpdated += ListSelection.SyncRow;
+        ReviewFiles.TargetUpdated += ListSelection.SyncRow;
+    }
+}
+
 public partial class ConflictView : UserControl
 {
     public ConflictView() => InitializeComponent();

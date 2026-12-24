@@ -1,6 +1,7 @@
 <Project>
   <PropertyGroup>
     <AeRoot>$(MSBuildThisFileDirectory)TheAssetEditor\</AeRoot>
+    <DefineConstants Condition="Exists('$(AeRoot)Shared\SharedCore\Shared.Core\PackFiles\Models\AssetEditorProjectFile.cs')">$(DefineConstants);AE_PROJECT_FILE</DefineConstants>
     <DevPluginsDirectory>$(MSBuildThisFileDirectory)DevPlugins\</DevPluginsDirectory>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>

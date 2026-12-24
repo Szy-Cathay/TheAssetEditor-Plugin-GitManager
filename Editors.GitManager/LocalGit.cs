@@ -8,6 +8,7 @@ internal sealed partial class LocalGit(IGitProcess process, string executable, s
 {
     public string Root => root;
     public string Folder => folder;
+    public string ProjectFile { get; init; } = Path.Combine(folder, Project.LegacyName);
     public const int PageSize = 50;
     private static readonly string[] DiffOptions = ["--no-color", "--no-ext-diff", "--no-textconv", "--no-relative", "-M"];
 
@@ -31,7 +32,9 @@ internal sealed partial class LocalGit(IGitProcess process, string executable, s
             throw new GitProblem("Exclusions");
         var repo = await new ProjectProbe(process).Inspect(executable, folder, token);
         if (repo.Kind != RepoKind.None || Path.Exists(Path.Combine(folder, ".git"))
-            || !File.Exists(Path.Combine(folder, "aeproject.json")))
+            || project.ProjectFile is not string file || !Project.IsSettings(Path.GetFileName(file))
+            || !string.Equals(Path.GetDirectoryName(file), Path.TrimEndingDirectorySeparator(folder), StringComparison.OrdinalIgnoreCase)
+            || !File.Exists(file))
             throw new GitProblem("Stale");
         // Honor init.defaultBranch. Leave both the working files and staging area untouched.
         await new LocalGit(process, executable, folder, folder).Write(token, null, "init", "--quiet");
@@ -53,7 +56,7 @@ internal sealed partial class LocalGit(IGitProcess process, string executable, s
             var value = (await File.ReadAllTextAsync(mergeFile, token)).Trim();
             if (Regex.IsMatch(value, @"\A(?:[0-9a-f]{40}|[0-9a-f]{64})\z")) merge = value;
         }
-        var data = await Query(token, "status", "--porcelain=v2", "--branch", "-z", "--no-ahead-behind",
+        var data = await Query(token, "status", "--porcelain=v2", "--branch", "-z", "--ahead-behind",
             "--untracked-files=all", "--ignore-submodules=dirty", "--renames");
         return ChangeSet.Parse(data, relative == "." ? "" : relative + "/", active) with { MergeHead = merge };
     }
@@ -117,6 +120,11 @@ internal sealed partial class LocalGit(IGitProcess process, string executable, s
         CheckId(head);
         var data = await Query(token, "log", "--no-show-signature", "--no-decorate", "--no-notes", "--encoding=UTF-8",
             "-z", "--format=%H%x00%an%x00%aI%x00%s", $"--max-count={PageSize + 1}", $"--skip={skip}", head, "--");
+        return ParseHistory(data);
+    }
+
+    internal static List<CommitItem> ParseHistory(string data)
+    {
         var fields = data.Split('\0');
         var items = new List<CommitItem>();
         if (fields.Length % 4 != 1) throw new InvalidDataException();
@@ -126,6 +134,18 @@ internal sealed partial class LocalGit(IGitProcess process, string executable, s
             items.Add(new(fields[i], fields[i + 1], date.ToString("yyyy-MM-dd HH:mm"), fields[i + 3]));
         }
         return items;
+    }
+
+    public async Task Integrate(SyncPlan plan, Identity? author, Action guard, CancellationToken token)
+    {
+        if (plan.Upload || plan.RemoteHead == null || plan.Local.Files.Count != 0) throw new GitProblem("CleanPull");
+        CheckId(plan.RemoteHead);
+        await Recheck(plan.Local, token);
+        guard();
+        var identity = author?.Valid == true ? IdentityOptions(author) : Array.Empty<string>();
+        await TryIntegration(token, [..identity, "-c", "rerere.enabled=false", "-c", "submodule.recurse=false",
+            "merge", plan.Kind == Transfer.Merge ? "--no-ff" : "--ff-only", "--no-squash", "--no-commit",
+            "--no-edit", "--no-overwrite-ignore", "--no-autostash", plan.RemoteHead], skipSmudge: true);
     }
 
     private static void CheckId(string id)

@@ -3,7 +3,11 @@ using Moq;
 using Shared.Core.Events;
 using Shared.Core.PackFiles;
 using Shared.Core.Services;
+#if AE_PROJECT_FILE
+using Shared.Core.Editors;
+#else
 using Shared.Core.ToolCreation;
+#endif
 using System.Text.Json;
 
 namespace Test.GitManager;
@@ -128,16 +132,17 @@ public class InstallTests
             return JsonSerializer.Deserialize<Dictionary<string, string>>(stream)!;
         }
         var english = Strings("en");
-        foreach (var language in new[] { "cn", "fr", "ru" })
+        foreach (var language in new[] { "en", "cn", "fr", "ru" })
         {
             var translated = Strings(language);
             Assert.That(translated.Keys, Is.EquivalentTo(english.Keys));
             foreach (var (key, text) in translated)
             {
                 Assert.That(text, Is.Not.Empty);
-                var formatted = string.Format(text, "FIRST", "SECOND");
+                var formatted = string.Format(text, "FIRST", "SECOND", "THIRD");
                 Assert.That(formatted.Contains("FIRST"), Is.EqualTo(english[key].Contains("{0}")), key);
                 Assert.That(formatted.Contains("SECOND"), Is.EqualTo(english[key].Contains("{1}")), key);
+                Assert.That(formatted.Contains("THIRD"), Is.EqualTo(english[key].Contains("{2}")), key);
             }
         }
     }

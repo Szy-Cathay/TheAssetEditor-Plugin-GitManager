@@ -189,9 +189,9 @@ internal sealed partial class LocalGit
         }
     }
 
-    private async Task TryIntegration(CancellationToken token, string[] args)
+    private async Task TryIntegration(CancellationToken token, string[] args, bool skipSmudge = false)
     {
-        var result = await process.Run(executable, root, token, new(args, Write: true));
+        var result = await process.Run(executable, root, token, new(args, Write: true, SkipSmudge: skipSmudge));
         if (result.Code == 0) return;
         // Git reports ordinary merge conflicts via a nonzero status. Keep them available to the resolver.
         if (result.Code == 1 && (await Status(token)).Unmerged) return;

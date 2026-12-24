@@ -1,19 +1,19 @@
 # Git Manager
 
-[简体中文](README.md) · **English** · [Download the plugin ZIP](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/releases/download/v0.3.5/git-manager-0.3.5.zip)
+[简体中文](README.md) · **English** · [Download the plugin ZIP](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/releases/download/v0.6.1/git-manager-0.6.1.zip)
 
 Imagine you change a unit’s armour from **80** to **90**. You try it in the game and decide you liked 80 better. How do you get it back?
 
 Keep a copy of the 80 version before you change it. Then keep the 90 version too. Each time you ask Git to remember a version, you make a **commit**.
 
-This guide is for **AssetEditor v0.81 on Windows**. We’ll call it AE. Git Manager v0.3.5 keeps your history on this computer. It won’t upload your project to GitHub. You don’t need an account or BetterUI.
+This guide is for **AssetEditor v0.81 on Windows**. We’ll call it AE. Git Manager v0.6.1 works locally without an account or BetterUI. You can also use GitHub to work on another computer or with a friend. A **commit** saves a version on this computer. A **push** sends commits to GitHub.
 
 **Try this on a copy of your own project first.** Saving in AE writes your edits to a file. Making a commit in Git lets you come back to that version later.
 
 ## Step 1 · Install the plugin in AE
 
 1. Open AE. Click **File → Settings** at the top left. Choose **Plugins**, then **Browse**.
-2. Type **Git Manager** in the search box. Select **Git Manager** in the list and click **Install**.
+2. Type **Git Manager** in the search box. Select it and click **Install**. If you already have it, click **Update**. If the list doesn’t show 0.6.1 yet, use the ZIP below.
 3. Wait for the download to finish. When you see **Needs a restart**, click **Save**.
 4. Save your work, close AE and open it again.
 
@@ -21,7 +21,7 @@ This guide is for **AssetEditor v0.81 on Windows**. We’ll call it AE. Git Mana
 
 **Can’t find it?** Click **Refresh**. If it still doesn’t appear, follow the steps below. If it’s already installed, skip to Step 2.
 
-1. [Download git-manager-0.3.5.zip](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/releases/download/v0.3.5/git-manager-0.3.5.zip). **Leave it zipped.** This is the only file you need from the [release page](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/releases/tag/v0.3.5).
+1. [Download git-manager-0.6.1.zip](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/releases/download/v0.6.1/git-manager-0.6.1.zip). **Leave it zipped.** This is the only file you need from the [release page](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/releases/tag/v0.6.1).
 2. Go back to **File → Settings → Plugins → Browse**. Click **Install from file…** at the top right and pick the ZIP.
 3. Wait for AE to finish reading the file, then click **Save**. Save your work, restart AE and check for **Loaded** as described above.
 
@@ -80,6 +80,38 @@ For everyday use, remember **Save → Click + → Write a message → Review and
 4. Close the repository window and reopen the file. Check that the armour is 80 again. If you’re happy with it, click **+** beside the file under **Changes**, write `Back to 80`, then review and commit.
 
 Now you have 80 back, and you still have the record of 90.
+
+## Optional · Put a project on GitHub
+
+If you only work on this computer, the first five steps are enough. To use GitHub, open **Git → GitHub remotes**. Opening the window or clicking **Refresh local state** won’t contact GitHub.
+
+### Send your first version
+
+1. Open your project and make at least one commit as in Step 4. Check the repository you plan to share. It might contain other projects too.
+2. Open **Accounts and tools**. Use **Sign in to GitHub** for Git access. To create a repository inside AE, also choose **Sign in with CLI**. If needed, use **Install GitHub CLI** or the official download page. Already signed in? Try **List saved accounts** and **Verify account online**. Git and the CLI can use different accounts.
+3. Click **New GitHub repository**. Pick a name, keep the default private setting and select **Link to the current project**.
+4. Click **Verify account and create…**. Check the account, name and visibility. You now have an empty repository on GitHub.
+5. Click **Publish branch**. Check the destination, files and history. Earlier versions go too, so look for secrets, personal paths and assets you shouldn’t share. When ready, click **Publish and track**.
+6. Open the repository on GitHub. You should see your files and commits.
+
+Already have an empty repository? Skip creation. Click **Add remote**, enter a URL like `https://github.com/owner/repository` and click **Save URL**. If the project is already on GitHub, clone it instead.
+
+### Work on two computers
+
+| What you want to do | What to click in GitHub remotes |
+| --- | --- |
+| Check for new versions | **Fetch** updates the remote branch information and leaves your project files alone. |
+| Bring changes to this computer | Commit or stash your work first. Click **Pull**, review the changes and choose **Fast-forward**. If both sides changed, review the merge. Handle conflicts in **Local repository → Merge & conflicts**. |
+| Send your changes | Commit first. Click **Push**, review the list and click **Confirm push**. |
+| Get a copy on a new computer | Choose **Clone repository**. Enter the GitHub HTTPS URL, choose a location outside existing repositories and click **Start clone…**. Select the project with `aeproject.json`, check the Pack output path and choose **Open in AE…**. |
+
+Before pulling or pushing, check which branch you track, such as `origin/main`. Clicking a row only selects it. To switch the target, choose a branch and click **Track selected**.
+
+### Large files and building a Pack
+
+- To track new textures with Git LFS, choose **Git LFS → Enable Git LFS here**. Enter `dds` and click **Track**. Commit the new `.gitattributes` file along with the textures. Existing commits stay as they are.
+- If files are missing, choose **Download LFS files** or **Download from origin**. Wait until no files need restoring before using or building the project.
+- If the sidebar warns about Git files in your Pack, click **Exclude Git files from Pack…**. Review the list and confirm. The files stay on disk and Git can still track them. Before committing `aeproject.json`, check whether its output path will work on other computers.
 
 ## Something look wrong?
 

@@ -19,6 +19,8 @@ internal sealed record Change(ChangeArea Area, string Code, string Path, string?
 internal sealed record ChangeSet(string Snapshot, string Head, string Branch, IReadOnlyList<Change> Files, bool InProgress)
 {
     public string? MergeHead { get; init; }
+    public string? Upstream { get; init; }
+    public (int Ahead, int Behind)? Counts { get; init; }
     public bool OtherOperation => InProgress && MergeHead == null;
     public bool Unmerged => Files.Any(c => c.Area == ChangeArea.Conflict);
     public bool Blocked => InProgress || Unmerged;
@@ -31,7 +33,8 @@ internal sealed record ChangeSet(string Snapshot, string Head, string Branch, IR
     {
         var entries = data.Split('\0');
         if (entries[^1].Length != 0) throw new InvalidDataException();
-        string? head = null, branch = null;
+        string? head = null, branch = null, upstream = null;
+        (int, int)? counts = null;
         var files = new List<Change>();
         bool Outside(string path) => !path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
         for (var i = 0; i < entries.Length - 1; i++)
@@ -41,6 +44,10 @@ internal sealed record ChangeSet(string Snapshot, string Head, string Branch, IR
             {
                 if (line.StartsWith("# branch.oid ")) head = line[13..];
                 if (line.StartsWith("# branch.head ")) branch = line[14..];
+                if (line.StartsWith("# branch.upstream ")) upstream = line["# branch.upstream ".Length..];
+                if (line.StartsWith("# branch.ab ") && line.Split(' ') is [_, _, var plus, var minus]
+                    && plus.StartsWith('+') && minus.StartsWith('-') && int.TryParse(plus[1..], out var a)
+                    && int.TryParse(minus[1..], out var b) && a >= 0 && b >= 0) counts = (a, b);
                 continue;
             }
             if (line.StartsWith("? "))
@@ -73,7 +80,7 @@ internal sealed record ChangeSet(string Snapshot, string Head, string Branch, IR
             Add(ChangeArea.Work, xy[1]);
         }
         if (head == null || branch == null) throw new InvalidDataException();
-        return new(data, head, branch, files, inProgress);
+        return new(data, head, branch, files, inProgress) { Upstream = upstream, Counts = counts };
     }
 
     internal static string ValidPath(string path)

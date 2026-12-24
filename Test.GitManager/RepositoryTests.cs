@@ -130,18 +130,62 @@ public class RepositoryTests
     }
 
     [Test]
+    public void PackExclusionsAreScopedVerifiedAndPersisted()
+    {
+        var folder = Directory.CreateDirectory(Path.Combine(_root, "pack-ignores")).FullName;
+        File.WriteAllText(Path.Combine(folder, ".gitattributes"), "*.dds filter=lfs");
+        File.WriteAllText(Path.Combine(folder, "armour.lua"), "unchanged");
+        Directory.CreateDirectory(Path.Combine(folder,".github"));
+        File.WriteAllText(Path.Combine(folder, ".github", "check.yml"), "ci");
+#if AE_PROJECT_FILE
+        var config = Path.Combine(folder,"jade.aeproj");
+        using var pack = new SystemFolderContainer(config, Game.Warhammer3, new FileSystemAccess());
+#else
+        var config = Path.Combine(folder,"aeproject.json");
+        using var pack = new SystemFolderContainer(folder, Game.Warhammer3, new FileSystemAccess());
+#endif
+        var pending = PackExclusions.Pending(pack);
+        Assert.That(pending, Is.EquivalentTo(new[]{".gitattributes", @".github\check.yml"}));
+        var old = PackExclusions.Fingerprint(pack);
+        Assert.Throws<GitProblem>(()=>PackExclusions.Apply(pack,["armour.lua"],old));
+        File.AppendAllText(config, "\n");
+        Assert.Throws<GitProblem>(()=>PackExclusions.Apply(pack,pending,old));
+        PackExclusions.Apply(pack,pending,PackExclusions.Fingerprint(pack));
+        Assert.That(PackExclusions.Pending(pack), Is.Empty);
+        Assert.That(File.ReadAllText(Path.Combine(folder,".gitattributes")), Is.EqualTo("*.dds filter=lfs"));
+#if AE_PROJECT_FILE
+        using var reopened = new SystemFolderContainer(config, Game.Warhammer3, new FileSystemAccess());
+#else
+        using var reopened = new SystemFolderContainer(folder, Game.Warhammer3, new FileSystemAccess());
+#endif
+        Assert.That(Project.Capture(reopened).MetadataCount, Is.Zero);
+        Assert.That(reopened.GetAllFiles().ContainsKey(".gitattributes"));
+    }
+
+    [Test]
     public void PackMetadataChecksHonorExistingExclusionsAndLeaveSettingsAlone()
     {
         var folder = Directory.CreateDirectory(Path.Combine(_root, "rules")).FullName;
         File.WriteAllText(Path.Combine(folder, ".gitignore"), "*.tmp");
         File.WriteAllText(Path.Combine(folder, ".gitattributes"), "*.dds binary");
         File.WriteAllText(Path.Combine(folder, "other.txt"), "data");
+#if AE_PROJECT_FILE
+        var config = Path.Combine(folder, "custom.aeproj");
+        using var pack = new SystemFolderContainer(config, Game.Warhammer3, new FileSystemAccess());
+#else
         using var pack = new SystemFolderContainer(folder, Game.Warhammer3, new FileSystemAccess());
         var config = Path.Combine(folder, "aeproject.json");
+#endif
         var original = File.ReadAllBytes(config);
+        Assert.That(Project.Capture(pack).ProjectFile, Is.EqualTo(config));
         Assert.That(Project.Capture(pack).MetadataCount, Is.EqualTo(2));
+#if AE_PROJECT_FILE
+        pack.ProjectFile.PackIgnoredPaths.Add(".gitignore");
+        pack.ProjectFile.ProjectExcludedPaths.Clear();
+#else
         pack.PackFileSettings.IgnoredFilesWhenSerializing.Add(".gitignore");
         pack.PackFileSettings.ExcludedPaths.Clear();
+#endif
         var snapshot = Project.Capture(pack);
         Assert.That(snapshot.MetadataCount, Is.EqualTo(1));
         Assert.That(snapshot.GitExcluded, Is.False);

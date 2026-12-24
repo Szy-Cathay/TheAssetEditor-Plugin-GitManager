@@ -16,11 +16,11 @@ internal sealed class GitInstaller : IGitInstaller
         "Microsoft", "WindowsApps", "winget.exe");
     public bool HasWinGet => File.Exists(Winget);
 
-    internal static ProcessStartInfo WingetCommand()
+    internal static ProcessStartInfo WingetCommand(bool cli = false)
     {
         var info = new ProcessStartInfo(Winget) { UseShellExecute = false, CreateNoWindow = true,
             WorkingDirectory = Environment.SystemDirectory };
-        foreach (var arg in new[] { "install", "--id", "Git.Git", "--exact", "--source", "winget",
+        foreach (var arg in new[] { "install", "--id", cli ? "GitHub.cli" : "Git.Git", "--exact", "--source", "winget",
                     "--disable-interactivity", "--accept-package-agreements", "--accept-source-agreements" })
             info.ArgumentList.Add(arg);
         return info;
@@ -32,10 +32,12 @@ internal sealed class GitInstaller : IGitInstaller
         using var browser = Process.Start(new ProcessStartInfo(DownloadUrl) { UseShellExecute = true });
     }
 
-    public async Task<int> InstallWithWinGet(CancellationToken token)
+    public Task<int> InstallWithWinGet(CancellationToken token) => RunWinGet(false, token);
+
+    internal static async Task<int> RunWinGet(bool cli, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        using var process = Process.Start(WingetCommand()) ?? throw new IOException();
+        using var process = Process.Start(WingetCommand(cli)) ?? throw new IOException();
         // Once Windows has started setup, never terminate it half way through an installation.
         await process.WaitForExitAsync(token);
         return process.ExitCode;

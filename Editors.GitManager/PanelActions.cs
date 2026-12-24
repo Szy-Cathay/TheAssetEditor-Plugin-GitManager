@@ -13,6 +13,8 @@ internal sealed partial class GitPanelModel
     private string _message = "";
     private Identity? _author;
     private readonly Dictionary<string, string> _drafts = new(StringComparer.OrdinalIgnoreCase);
+    private readonly RemoteSession _remoteSession = new();
+    public IRelayCommand OpenRemoteCommand { get; }
     private IReadOnlyList<Change> _allWork = [], _projectWork = [];
 
     public IAsyncRelayCommand InitializeCommand { get; private set; } = null!;
@@ -59,6 +61,7 @@ internal sealed partial class GitPanelModel
     private void BindLocalCommands()
     {
         InitializeCommand = new AsyncRelayCommand(() => Perform(Init));
+        ExcludeMetadataCommand = new AsyncRelayCommand(() => CanExcludeMetadata ? Perform(ExcludeMetadata) : Task.CompletedTask);
         ToggleCommand = new AsyncRelayCommand<Change>(file => file is { Actionable: true } &&
             (file.Staged ? Staged : Work).Contains(file)
             ? Perform(() => Toggle([file], file.Staged)) : Task.CompletedTask);
@@ -198,7 +201,7 @@ internal sealed partial class GitPanelModel
             if (original == null || !ReferenceEquals(original, _packs.GetEditablePack())) throw new GitProblem("Stale");
             if (!writesFiles) return;
             if (_editors.HasUnsavedChanges()) throw new GitProblem("SaveFirst");
-            if (!original.PackFileSettings.IsExcluded(".git")) throw new GitProblem("Exclusions");
+            if (!Project.ExcludesGit(original)) throw new GitProblem("Exclusions");
         }
         return new(_local, _changes, _author, _text, Guard, Confirm, Problem, _lifetime.Token);
     }
@@ -219,6 +222,56 @@ internal sealed partial class GitPanelModel
             if (model.SavedIdentity != null) _author = model.SavedIdentity;
             return Task.CompletedTask;
         });
+    }
+
+    internal RemoteModel CreateRemote()
+    {
+        var original = _packs.GetEditablePack();
+        var repo = _repository?.Kind == RepoKind.Root && _local != null && _git != null
+            ? new RemoteGit(_probe.Process, _git.Path, _local.Folder) : null;
+        void Guard()
+        {
+            CheckProject();
+            if (original == null || !ReferenceEquals(original, _packs.GetEditablePack()) ||
+                Project.Capture(original).ProjectFile != _project.ProjectFile)
+                throw new GitProblem("Stale");
+            if (!Project.ExcludesGit(original)) throw new GitProblem("Exclusions");
+        }
+        void OpenClone(string path)
+        {
+            if (_disposed || _folders == null) throw new GitProblem("OpenFailed");
+            if (_editors.HasUnsavedChanges()) throw new GitProblem("SaveFirst");
+            CloneProject.Open(path, _packs, _folders);
+        }
+        return new(_git, repo, _local, _remoteSession, new GitHubTools(_probe.Process), _text, Guard, Confirm,
+            _lifetime.Token, () => _editors.HasUnsavedChanges(), _author, _probe.Process, OpenClone);
+    }
+
+    public void OpenRemote()
+    {
+        // Account setup is available even before the first editable project is open.
+        if (_disposed || _working || _confirming || _installing) return;
+        if (_pending != null) { _dialogs.ShowDialogBox(L("Detecting"), L("Title")); return; }
+        _working = true;
+        _delay.Stop();
+        OnPropertyChanged(string.Empty);
+        try
+        {
+            using var model = CreateRemote();
+            var window = GitWindows.Create(new RemoteView { DataContext = model }, L("RemoteTitle"), 960, 660);
+            window.MinWidth = Math.Min(680, window.Width);
+            model.Owner = window;
+            window.Loaded += async (_, _) => await model.Start();
+            window.Closing += (_, e) => e.Cancel = !model.CanClose;
+            window.ShowDialog();
+            if (model.SettingsChanged) _notice = L("Reopen");
+        }
+        catch (Exception ex) { _operationError = Problem(ex); }
+        finally
+        {
+            _working = false;
+            if (!_disposed) _ = RefreshAsync();
+        }
     }
 
     private void ShowViewer(Change? change)
@@ -267,7 +320,7 @@ internal sealed class CommitReviewModel(LocalGit git, ChangeSet seen, string mes
         seen.Index.Any(x => x.Outside) ? text.Get("GitManager.Outside") : null,
         unsaved ? text.Get("GitManager.Unsaved") : null,
         seen.Branch == "(detached)" ? text.Get("GitManager.DetachedWarn") : null,
-        seen.Index.Any(x => x.ShortPath.Equals("aeproject.json", StringComparison.OrdinalIgnoreCase)) ? text.Get("GitManager.PathWarn") : null
+        seen.Index.Any(x => Project.IsSettings(x.ShortPath)) ? text.Get("GitManager.PathWarn") : null
     }.Where(x => x != null));
     public bool HasAlert => Alert.Length > 0;
 }

@@ -9,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using Shared.Core.Games;
 using Shared.Core.PackFiles;
+using Shared.Core.PackFiles.Models;
 using Shared.Core.PackFiles.Models.Containers;
 using Shared.Core.PackFiles.Utility;
 using Shared.Core.Plugins;
@@ -52,7 +53,8 @@ internal static class Program
         var plugin = loader.Records.Single();
         Console.WriteLine($"{plugin.Id} {plugin.Version} -> AE {plugin.BuiltForVersion}: {plugin.Status} {plugin.Message}");
         if (plugin.Status != PluginStatus.Loaded || plugin.Warnings.Any() || plugin.Id != "git-manager"
-            || !plugin.HasSettingsPage || plugin.MenuItems.Count != 3 || plugin.MenuItems.Any(x => x.Menu != "Git")) throw new Exception(string.Join(", ", plugin.Warnings));
+            || !plugin.HasSettingsPage || plugin.MenuItems.Count != 4 || plugin.MenuItems.Any(x => x.Menu != "Git")
+            || !plugin.MenuItems.Any(x => x.LanguageKey == "GitManager.RemoteTitle")) throw new Exception(string.Join(", ", plugin.Warnings));
         using var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
         var app = new PreviewApp { ServiceProvider = provider };
         SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
@@ -118,6 +120,11 @@ internal static class Program
             box.UpdateLayout();
             Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ApplicationIdle, new Action(() => { }));
             box.UpdateLayout();
+            if (name is "remote" or "remote-light")
+            {
+                var actions = Buttons(content).Where(b => b.CommandParameter is "Fetch" or "Pull" or "Push" or "Edit" or "Remove").ToArray();
+                Check(actions.Length == 5 && actions[0].ActualWidth > 0 && actions.All(b => b.ActualWidth == actions[0].ActualWidth));
+            }
             if (name == "changes")
             {
                 var buttons = Buttons(content).Where(b => b.IsEnabled).ToArray();
@@ -141,7 +148,7 @@ internal static class Program
             ProjectName = loc.Get("GitManager.NoProject"), Hint = loc.Get("GitManager.Open"),
             HasChangesView = false, CanInitialize = false, HasNotice = false, InitializeCommand = (object?)null, Notice = "",
             Busy = false, CanRefresh = true, HasProject = false, HasRepo = false, ShowRepoPath = false,
-            Ready = false, CanInstall = true, CanUseSetup = true, HasWarning = true,
+            Ready = false, CanInstall = true, CanUseSetup = true, HasWarning = true, OpenRemoteCommand = (object?)null,
             Warning = string.Format(loc.Get("GitManager.InstallFailed"), "0x80070005"),
             GitTitle = loc.Get("GitManager.NotFound"), InstallText = loc.Get("GitManager.Install"),
             ProjectPath = "", ProjectLabel = "", RepoPath = "", RepoLabel = "", GitPath = "",
@@ -382,6 +389,80 @@ internal static class Program
         Wait();
         Pump(() => !watched.GetAllFiles().ContainsKey("armour.tsv") || watched.GetAllFiles().ContainsKey("guards.lua"));
         dialogs.Setup(x => x.ShowYesNoBox(It.Is<string>(s => s.Contains(watchedDir)), loc.Get("GitManager.Title"))).Returns(ShowMessageBoxResult.OK);
+        // Local tracking refs only. Neither the host test nor opening the view contacts GitHub.
+        using (var remote = (IDisposable)model.GetType().GetMethod("CreateRemote", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(model, null)!)
+        {
+            var remoteView = Content("RemoteView", remote);
+            void RemoteAction(string action)
+            {
+                ((ICommand)Prop(remote, "ActionCommand")!).Execute(action);
+                Pump(() => Prop(remote, "Busy") is true);
+                if (Prop(remote, "Error") is true) throw new Exception("Remote: " + Prop(remote, "Feedback"));
+            }
+            RemoteAction("Refresh");
+            Check(Prop(remote, "Empty") is true);
+            RemoteAction("Add");
+            remote.GetType().GetProperty("Address")!.SetValue(remote, "https://github.com/example/JadeGuard");
+            Shot(remoteView, "remote-add", 840, 490);
+            RemoteAction("Save");
+            FixtureGit("update-ref", "refs/remotes/origin/main", "balance/jade");
+            FixtureGit("update-ref", "refs/remotes/origin/balance/jade", "balance/jade");
+            FixtureGit("branch", "--set-upstream-to=origin/main", "main");
+            RemoteAction("Refresh");
+            Check(Rows(remote, "Remotes").Length == 1 && Prop(remote, "Overview") is true);
+            Command("RefreshCommand");
+            Check(((string)Value("RemoteInfo")!).Contains("origin/main"));
+            Shot(View(), "remote-sidebar", 350, 560);
+            Shot(remoteView, "remote", 840, 490);
+            CheckSelection(remoteView, "RemoteList", Prop(remote, "Selected"));
+            CheckSelection(remoteView, "BranchList", Prop(remote, "Branch"));
+            Check(Prop(remote, "CanPull") is true && Prop(remote, "CanPush") is true);
+            RemoteAction("Untrack");
+            Check(Prop(remote, "CanTrack") is true && Prop(remote, "CanPull") is false);
+            RemoteAction("Track");
+            Check(Prop(remote, "CanUntrack") is true);
+            // Real local commit graph, no network. Exercise the same review model after an offline fetch fixture.
+            void ShowIncoming(object vm)
+            {
+                const BindingFlags hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+                object Field(string key) => vm.GetType().GetField(key, hidden)!.GetValue(vm)!;
+                var api = Field("_remote");
+                var task = (Task)api.GetType().GetMethod("Inspect")!.Invoke(api,
+                    [Field("_local"), Prop(Prop(vm, "Selected")!, "Endpoint"), Field("_changes"), false, CancellationToken.None])!;
+                Pump(() => !task.IsCompleted);
+                task.GetAwaiter().GetResult();
+                var plan = Prop(task, "Result")!;
+                Check(Rows(plan, "Commits").Length == 1 && Rows(plan, "Files").Length == 3);
+                vm.GetType().GetMethod("ShowReview", hidden)!.Invoke(vm, [plan]);
+                Check(Prop(vm, "Reviewing") is true && (string?)Prop(vm, "ApplyLabel") == "开始合并");
+            }
+            ShowIncoming(remote);
+            Shot(remoteView, "remote-review", 840, 490);
+            CheckSelection(remoteView, "ReviewFiles", Prop(remote, "ReviewFile"));
+            Check(Prop(remote, "ReviewFile") != null);
+            RemoteAction("List");
+            Check(Prop(remote, "Plan") == null);
+            RemoteAction("NewRepo");
+            Check(Prop(remote, "Creating") is true && Prop(remote, "PublicRepo") is false && Prop(remote, "LinkCreated") is true);
+            Shot(remoteView, "new-repository", 840, 490);
+            RemoteAction("Clone");
+            Check(Prop(remote, "CloneForm") is true);
+            Shot(remoteView, "clone", 840, 490);
+            RemoteAction("Lfs");
+            Check(Prop(remote, "LargeFiles") is true);
+            Shot(remoteView, "lfs", 840, 490);
+            Console.WriteLine("PASS: create, clone and Git LFS pages without a network connection.");
+            RemoteAction("Account");
+            Shot(remoteView, "remote-account", 840, 490);
+            Theme("Light");
+            RemoteAction("List");
+            Shot(remoteView, "remote-light", 680, 454);
+            Theme("Dark");
+            RemoteAction("Remove");
+            Check(Rows(remote, "Remotes").Length == 0);
+            Command("RefreshCommand");
+            Console.WriteLine("PASS: GitHub views, offline remote add/remove, tracking, review and account page.");
+        }
         using var manager = (IDisposable)model.GetType().GetMethod("CreateManager", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(model, null)!;
         var workspace = Content("RepositoryView", manager);
         void CheckWorkspace()
@@ -613,6 +694,18 @@ internal static class Program
         packs.SetEditablePack(null);
         Wait();
         Check(Value("HasRepo") is false && Value("HasProject") is false);
+        // Real v0.81 project factory with an accepting pack service. This host loads no game data.
+        var collection = new Mock<IPackFileService>();
+        collection.Setup(p => p.GetAllPackfileContainers()).Returns([]);
+        collection.Setup(p => p.AddContainer(It.IsAny<IPackFileContainer>(), false)).Returns((IPackFileContainer c, bool _) => c);
+        IPackFileContainer? opened = null;
+        collection.Setup(p => p.SetEditablePack(It.IsAny<IPackFileContainer>())).Callback<IPackFileContainer>(c => opened = c);
+        var opener = panel.ViewType.Assembly.GetType("Editors.GitManager.CloneProject", true)!;
+        opener.GetMethod("Open", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null,
+            [Path.Combine(watchedDir, "aeproject.json"), collection.Object, provider.GetRequiredService<ISystemFolderContainerFactory>()]);
+        Check(opened?.SystemFilePath == watchedDir && opened.GetAllFiles().ContainsKey("armour.tsv"));
+        (opened as IDisposable)?.Dispose();
+        Console.WriteLine("PASS: real v0.81 folder factory with simulated project registration.");
         Console.WriteLine("PASS: AE startup, project events, init, stage/undo, two local commits, diff/history, bindings, drafts, settings, render, unload.");
     }
 }

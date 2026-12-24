@@ -1,5 +1,6 @@
 using Shared.Core.Games;
 using Shared.Core.PackFiles.Models;
+using Shared.Core.PackFiles.Models.Containers;
 
 namespace Editors.GitManager;
 
@@ -8,6 +9,20 @@ internal enum RepoKind { None, Root, Nested, Unavailable, Untrusted }
 
 internal sealed record Project(ProjectKind Kind, string Name, string? Folder, bool GitExcluded = true, int MetadataCount = 0)
 {
+    internal const string LegacyName = "aeproject.json";
+    public string? ProjectFile { get; init; } = Folder == null ? null : Path.Combine(Folder, LegacyName);
+    public static bool IsSettings(string name) => name.Equals(LegacyName, StringComparison.OrdinalIgnoreCase)
+        || name.EndsWith(".aeproj", StringComparison.OrdinalIgnoreCase);
+
+    public static bool ExcludesGit(IPackFileContainer pack)
+    {
+#if AE_PROJECT_FILE
+        return pack is SystemFolderContainer container && container.ProjectFile.IsExcludedFromProject(".git");
+#else
+        return pack.PackFileSettings.IsExcluded(".git");
+#endif
+    }
+
     // Capture AE state only on the UI thread. Never keep a container alive over an async operation.
     public static Project Capture(IPackFileContainer? pack)
     {
@@ -16,12 +31,15 @@ internal sealed record Project(ProjectKind Kind, string Name, string? Folder, bo
         if (pack.ContainerType != PackFileContainerType.SystemFolder) return new(ProjectKind.Pack, pack.Name, null);
         if (string.IsNullOrWhiteSpace(pack.SystemFilePath) || !Path.IsPathFullyQualified(pack.SystemFilePath))
             return new(ProjectKind.Missing, pack.Name, null);
-        var settings = pack.PackFileSettings;
-        var files = pack.GetAllFiles();
-        var metadata = files.Keys.Count(path => (path is ".gitignore" or ".gitattributes" or ".gitmodules"
-                || path.StartsWith(@".github\", StringComparison.OrdinalIgnoreCase))
-                && !settings.IgnoredFilesWhenSerializing.Contains(path, StringComparer.OrdinalIgnoreCase));
-        return new(ProjectKind.Folder, pack.Name, pack.SystemFilePath, settings.IsExcluded(".git"), metadata);
+        // A folder may have several .aeproj files. Only the one AE opened is the active settings file.
+#if AE_PROJECT_FILE
+        if (pack is not SystemFolderContainer container) return new(ProjectKind.Missing, pack.Name, null);
+        var active = container.ProjectFilePath;
+#else
+        var active = Path.Combine(pack.SystemFilePath, LegacyName);
+#endif
+        var metadata = PackExclusions.Pending(pack).Length;
+        return new(ProjectKind.Folder, pack.Name, pack.SystemFilePath, ExcludesGit(pack), metadata) { ProjectFile = active };
     }
 }
 

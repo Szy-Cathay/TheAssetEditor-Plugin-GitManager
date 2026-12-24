@@ -43,8 +43,9 @@ internal sealed class DiffModel : ObservableObject, IDisposable
     public bool Busy => _pending != null;
     public string Title => _file?.Label ?? L("Diff");
     public Target? Comparison { get; init; }
-    public string Context => Comparison != null ? (Comparison.Section == Section.Stashes ? L("Stashes") : "HEAD") + " → " + Comparison.Label :
-        History ? _commit?.Byline ?? "" : _initial!.Area == ChangeArea.Conflict ? L("Conflicts") : L(_initial.Staged ? "IndexDiff" : "WorkDiff");
+    public string? ReviewContext { get; init; }
+    public string Context => ReviewContext ?? (Comparison != null ? (Comparison.Section == Section.Stashes ? L("Stashes") : "HEAD") + " → " + Comparison.Label :
+        History ? _commit?.Byline ?? "" : _initial!.Area == ChangeArea.Conflict ? L("Conflicts") : L(_initial.Staged ? "IndexDiff" : "WorkDiff"));
 
     public CommitItem? SelectedCommit
     {

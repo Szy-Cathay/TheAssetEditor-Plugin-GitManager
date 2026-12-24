@@ -422,7 +422,7 @@ internal sealed class RepositoryModel : ObservableObject, IDisposable
         else if (!_confirm(Prompt(request, backup))) return;
         _guard(request.WritesFiles || request.Resolving);
         Writing = true;
-        var settings = Path.Combine(_git.Folder, "aeproject.json");
+        var settings = _git.ProjectFile;
         var stamp = System.IO.File.GetLastWriteTimeUtc(settings);
         try
         {
