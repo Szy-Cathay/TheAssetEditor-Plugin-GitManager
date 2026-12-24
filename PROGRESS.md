@@ -2,6 +2,10 @@
 
 ## v0.6.1 正式版 · 2026-12-24
 
+- **发布结果**　[正式 ZIP](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/releases/download/v0.6.1/git-manager-0.6.1.zip) 共 257,051 字节，SHA-256 为 `118A2DDFAFE7854C24F53620B69013E6FE1786882FD3E4B2BE99886EA88860E0`。标签 [v0.6.1](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/tree/v0.6.1) 对应 `0d3696c`。[主分支构建](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/actions/runs/51613582898)和[标签发布](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/actions/runs/51614396140)均成功，每次 82 项通过、2 项可选的匿名联网测试跳过。已验证附件来源证明、工作流、标签和提交。
+- **正式包复核**　从 GitHub 下载的 DLL 与测试包 02 的 1,651 个方法签名及 IL、WPF 资源、四种语言资源均匹配，语言文本比较时统一换行。使用 v0.81 安装器验证全新安装与从 0.3.5 升级，逐一核对 4 个文件。正式包通过离屏加载、远程页面、本地 Git、冲突及按钮等宽检查。
+- **安装与市场**　日用 Git Manager 0.3.5 已备份，并已安排 0.6.1 在下次完整启动时安装，未中断正在运行的 AE。核对时在「文件 → 设置 → 插件 → 已安装」检查版本和加载状态。[市场清单](https://theasseteditorgroup.github.io/TheAssetEditor-Plugins/plugins.json)由上游定期刷新，发布后首次检查仍列出 0.3.5。旧清单下可直接使用上述 ZIP。
+- **本机接续**　正式包与清单位于 `packages/release/0.6.1/`，发布凭证、验收结果和回收记录位于本机 `.local/release-061/`。保留两个 JadeGuard 样例与私有验收仓库，均未纳入插件源码。清理后如需使用 `run.cmd`，请先按指南重新生成开发副本。
 - 本版适配 Windows 上的 AE v0.81，插件 ID 为 `git-manager`。新增可选的 GitHub 账号核对、建仓、克隆、分支同步、Git LFS 和打包排除。原有本地操作无需账号。见[中文指南](README.md)、[英文指南](README.en.md)及[发布页](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/releases/tag/v0.6.1)。
 - 用户验收了测试包 01 的主要界面。包 02 修复了反馈的「获取」按钮宽度，原版与 BetterUI 深浅色离屏复核通过。用户随后批准以包 02 转正。v0.81 基线通过 84 项测试，含可选的联网克隆。真实私有仓库的双向同步和 LFS 测试使用包 01。首次浏览器授权和系统安装流程未用真实账号重新操作。
 - 换设备后，使用[重建和验证说明](README.md)初始化固定的 AE 子模块。用 `git switch --detach v0.6.1` 查看发布源码。开发调试可运行 [new-demo.ps1](scripts/new-demo.ps1) 生成不带远程地址的新 JadeGuard。只发布标签工作流生成的 ZIP 与清单。下方记录按当时的开发状态保留，临时目录可能已清理。
