@@ -1,6 +1,11 @@
 # Git Manager 开发进度
 
-## v0.6.2 · AE 原生界面 · 2026-12-26
+## v0.6.2 正式版 · AE 原生界面 · 2026-12-26
+
+- [GitHub 正式版](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/releases/tag/v0.6.2)对应 `a1c8851`。[安装 ZIP](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/releases/download/v0.6.2/git-manager-0.6.2.zip) 共 254,657 字节，SHA-256 为 `E4ED49EAC3BDF221A39B001CA1AA507FD43A22A9C6099A5E767DCB2C25642AF5`。已核对附件摘要、清单和 GitHub 来源证明中的标签、提交及 AE 共享工作流。
+- [主分支构建](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/actions/runs/51889873818)和[标签发布](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/actions/runs/51889873878)均成功。两个自动工作流各 82 项通过、2 项跳过。正式版已通过 AE v0.81 安装器替换本机测试包 04，安装目录 4 个文件与发布 ZIP 一致。未启动日用 AE 验收最后的远程列表改动。
+- 发布后首次查询[插件市场清单](https://theasseteditorgroup.github.io/TheAssetEditor-Plugins/plugins.json)仍显示 0.6.1。其他设备可从发布页下载 ZIP，在 AE 中选择「从文件安装…」。市场由上游定期刷新。
+- 本机正式 ZIP 和清单保存在 `packages/release/0.6.2/`，安装、发布和回收凭证保存在 `.local/release-062/`。测试包 04 的安装备份位于 `%USERPROFILE%\AssetEditor\PluginBackups\git-manager-0.6.2-test04-before-release-20261226-112705\previous`。已把旧包、临时预览和构建缓存等 90 项移入原盘回收站并确认可恢复。下方历史记录中的部分临时路径已清理，使用 `run.cmd` 前需重新构建开发副本。
 
 - 适用于 Windows 版 AssetEditor v0.81。侧栏标签移除边框和蓝色下划线。打开管理窗口或刷新时，禁用中的文件行及远程仓库列表保持透明。提交说明和 Git 环境信息常显。插件沿用 AE 原生控件，已移除第三方主题适配。
 - [远程管理](Editors.GitManager/RemoteView.xaml)中的仓库、分支、同步预览提交和文件列表都改用 AE 的选中底色，与[提交历史](Editors.GitManager/DiffView.xaml)和[本地管理](Editors.GitManager/RepositoryView.xaml)一致，移除选中行左侧蓝线。原有 Git 命令、仓库配置和同步逻辑保持不变。
