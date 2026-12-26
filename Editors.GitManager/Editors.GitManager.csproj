@@ -5,7 +5,7 @@
     <PluginDescription>Manage local Git projects and Git LFS. On request, connect to GitHub.com to sign in, check an account, create or clone repositories, fetch, pull, push reviewed commits or download LFS assets. With approval, install Git or GitHub CLI via WinGet or open their official download pages.</PluginDescription>
     <PluginAuthor>Szy-Cathay</PluginAuthor>
     <AssetEditorBuiltInPlugin>false</AssetEditorBuiltInPlugin>
-    <Version>0.6.1</Version>
+    <Version>0.6.2</Version>
   </PropertyGroup>
   <Import Project="$(AeRoot)Editors\Plugin.props" />
   <ItemGroup>

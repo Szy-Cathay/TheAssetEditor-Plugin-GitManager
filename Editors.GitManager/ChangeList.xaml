@@ -1,7 +1,6 @@
 <UserControl x:Class="Editors.GitManager.ChangeList"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- xmlns:local="clr-namespace:Editors.GitManager"
  xmlns:l="clr-namespace:Shared.Ui.Common;assembly=Shared.Ui"
  Foreground="{DynamicResource Window.Static.Foreground}" HorizontalContentAlignment="Stretch">
     <UserControl.Resources>
@@ -17,10 +16,10 @@
             </Style>
             <DataTemplate x:Key="Row">
                 <DockPanel ToolTip="{Binding Label}">
-                    <Button local:HostStyle.Layer="{StaticResource ToggleFile}" DockPanel.Dock="Right" Width="27" Command="{Binding DataContext.ToggleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    <Button Style="{StaticResource ToggleFile}" DockPanel.Dock="Right" Width="27" Command="{Binding DataContext.ToggleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                             IsEnabled="{Binding DataContext.CanWrite, RelativeSource={RelativeSource AncestorType=UserControl}}"
                             Visibility="{Binding Actionable, Converter={StaticResource Show}}" CommandParameter="{Binding}" Content="{Binding Action}" FontSize="16"/>
-                    <Button HorizontalContentAlignment="Stretch" local:HostStyle.Layer="{StaticResource Tool}" Padding="2,4" ToolTip="{Binding Label}"
+                    <Button HorizontalContentAlignment="Stretch" Style="{StaticResource Tool}" Padding="2,4" ToolTip="{Binding Label}"
                             Command="{Binding DataContext.DiffCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                             IsEnabled="{Binding DataContext.CanRead, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                         <DockPanel>
@@ -44,10 +43,10 @@
             <TextBlock Text="{Binding CleanText}" Style="{StaticResource Detail}"/>
         </DockPanel>
         <UniformGrid Rows="1" Columns="2" Margin="0,5,0,0">
-            <Button local:HostStyle.Layer="{StaticResource Command}" Margin="0,0,3,0" Command="{Binding HistoryCommand}" IsEnabled="{Binding CanHistory}" Padding="4,4">
+            <Button Style="{StaticResource Command}" Margin="0,0,3,0" Command="{Binding HistoryCommand}" IsEnabled="{Binding CanHistory}" Padding="4,4">
                 <TextBlock Text="{l:Loc GitManager.History}" TextWrapping="Wrap" TextAlignment="Center"/>
             </Button>
-            <Button local:HostStyle.Layer="{StaticResource Command}" Margin="3,0,0,0" Command="{Binding ManageCommand}" IsEnabled="{Binding CanHistory}" Padding="4,4"
+            <Button Style="{StaticResource Command}" Margin="3,0,0,0" Command="{Binding ManageCommand}" IsEnabled="{Binding CanHistory}" Padding="4,4"
                     AutomationProperties.Name="{l:Loc GitManager.Manage}" AutomationProperties.HelpText="{Binding ConflictHint}"
                     ToolTip="{Binding ConflictHint}">
                 <DockPanel>
@@ -66,42 +65,25 @@
             </Button>
         </UniformGrid>
         <Border Style="{StaticResource Divider}"/>
-        <Expander x:Name="Draft" Header="{l:Loc GitManager.Draft}" HorizontalContentAlignment="Stretch">
-            <Expander.Style>
-                <Style TargetType="Expander" BasedOn="{StaticResource {x:Type Expander}}">
-                    <Setter Property="IsExpanded" Value="True"/>
-                    <Style.Triggers>
-                        <MultiDataTrigger>
-                            <MultiDataTrigger.Conditions>
-                                <Condition Binding="{Binding Clean}" Value="True"/>
-                                <Condition Binding="{Binding Message}" Value=""/>
-                            </MultiDataTrigger.Conditions>
-                            <Setter Property="IsExpanded" Value="False"/>
-                        </MultiDataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Expander.Style>
-            <StackPanel Margin="0,6,0,0">
-                <Grid>
-                    <TextBox x:Name="Subject" local:HostStyle.Layer="{StaticResource Field}" Text="{Binding Message, UpdateSourceTrigger=PropertyChanged}"
-                             IsReadOnly="{Binding Writing}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="36" MaxHeight="100"
-                             VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{l:Loc GitManager.Message}"/>
-                    <TextBlock Text="{l:Loc GitManager.Message}" VerticalAlignment="Center" Margin="8,0" Opacity="0.72" IsHitTestVisible="False"
-                               TextTrimming="CharacterEllipsis">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding Text, ElementName=Subject}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
-                </Grid>
-                <Button local:HostStyle.Layer="{StaticResource Primary}" Margin="0,6,0,0" Content="{l:Loc GitManager.Commit}"
-                        Command="{Binding CommitCommand}" IsEnabled="{Binding CanCommit}"/>
-            </StackPanel>
-        </Expander>
+        <TextBlock Text="{l:Loc GitManager.Draft}" FontWeight="SemiBold" Margin="0,0,0,6"/>
+        <Grid>
+            <TextBox x:Name="Subject" Style="{StaticResource Field}" Text="{Binding Message, UpdateSourceTrigger=PropertyChanged}"
+                     IsReadOnly="{Binding Writing}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="36" MaxHeight="100"
+                     VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{l:Loc GitManager.Message}"/>
+            <TextBlock Text="{l:Loc GitManager.Message}" VerticalAlignment="Center" Margin="8,0" Opacity="0.72" IsHitTestVisible="False"
+                       TextTrimming="CharacterEllipsis">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Text, ElementName=Subject}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </Grid>
+        <Button Style="{StaticResource Primary}" Margin="0,6,0,0" Content="{l:Loc GitManager.Commit}"
+                Command="{Binding CommitCommand}" IsEnabled="{Binding CanCommit}"/>
         <TextBlock Visibility="{Binding HasOutside, Converter={StaticResource Show}}" Text="{l:Loc GitManager.Outside}" TextWrapping="Wrap" Margin="0,6,0,0"/>
         <StackPanel x:Name="StagedGroup">
             <StackPanel.Style>
@@ -113,7 +95,7 @@
             </StackPanel.Style>
             <Border Style="{StaticResource Divider}" Margin="0,8,0,4"/>
             <DockPanel Margin="0,0,0,3">
-                <Button DockPanel.Dock="Right" local:HostStyle.Layer="{StaticResource Tool}" Command="{Binding UnstageCommand}"
+                <Button DockPanel.Dock="Right" Style="{StaticResource Tool}" Command="{Binding UnstageCommand}"
                         IsEnabled="{Binding CanUnstage}" Content="{l:Loc GitManager.UnstageAll}"/>
                 <TextBlock Text="{Binding StagedTitle}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
             </DockPanel>
@@ -129,7 +111,7 @@
             </StackPanel.Style>
             <Border Style="{StaticResource Divider}" Margin="0,8,0,4"/>
             <DockPanel Margin="0,0,0,3">
-                <Button DockPanel.Dock="Right" local:HostStyle.Layer="{StaticResource Tool}" Command="{Binding StageVisibleCommand}"
+                <Button DockPanel.Dock="Right" Style="{StaticResource Tool}" Command="{Binding StageVisibleCommand}"
                         IsEnabled="{Binding CanStage}" Content="{l:Loc GitManager.StageAll}"/>
                 <TextBlock Text="{Binding WorkTitle}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
             </DockPanel>

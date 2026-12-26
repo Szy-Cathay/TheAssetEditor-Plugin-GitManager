@@ -1,5 +1,30 @@
 # Git Manager 开发进度
 
+## v0.6.2 · AE 原生界面 · 2026-12-26
+
+- 适用于 Windows 版 AssetEditor v0.81。侧栏标签移除边框和蓝色下划线。打开管理窗口或刷新时，禁用中的文件行及远程仓库列表保持透明。提交说明和 Git 环境信息常显。插件沿用 AE 原生控件，已移除第三方主题适配。
+- [远程管理](Editors.GitManager/RemoteView.xaml)中的仓库、分支、同步预览提交和文件列表都改用 AE 的选中底色，与[提交历史](Editors.GitManager/DiffView.xaml)和[本地管理](Editors.GitManager/RepositoryView.xaml)一致，移除选中行左侧蓝线。原有 Git 命令、仓库配置和同步逻辑保持不变。
+- 用户指定最后的远程管理调整直接转正，未再制作测试包或运行本地测试。下列 02 至 04 的记录只对应各自的测试版本。安装与重建参见[中文指南](README.md)和[英文指南](README.en.md)。换设备时按指南初始化固定的 AE v0.81 子模块，使用 `git switch --detach v0.6.2` 查看发布源码。
+
+## 本地仓库管理选中态 · v0.6.2 测试包 04 · 2026-12-26
+
+- [本地仓库管理](Editors.GitManager/RepositoryView.xaml)的条目和文件列表与提交历史共用 [NativeSelectionList](Editors.GitManager/GitStyles.xaml)，选中时保留 AE 原生底色，去掉蓝色竖线。远程管理页保持原样。已扩展离屏宿主选中态检查，核对了中文深浅主题 150% 下的分支和版本恢复页。预览在本机 `.local/native-gui-9a3fc08e/test04-*/`。
+- `packages/test/GitManager-0.6.2-AE0.81-test-04.zip` 的 SHA-256 为 `6753A9B1267559C31861D4DCCB135D00222759038BC8AB9B06F9D8233D185F73`。82 项测试通过，2 项可选联网测试跳过，解压件通过宿主回归。包 03 已备份到 `%USERPROFILE%\AssetEditor\PluginBackups\git-manager-0.6.2-test03-before-test04-20261226-111951\previous`。包 04 已安装并核对三个文件，DLL 哈希以 `CF499ACB` 开头。启动 AE v0.81 后日志确认插件注册，待用户验收，未发布。
+
+## 原生 AE 界面反馈 · v0.6.2 测试包 03 · 2026-12-26
+
+- [公共样式](Editors.GitManager/GitStyles.xaml)改为直接沿用 AE 原生控件。移除了面向 BetterUI 的样式合并、可选资源、条件模板和主题覆盖测试。管理窗口打开时，侧栏文件操作仍禁用，文件行保持透明。刷新本地状态时远程列表也保持透明，刷新完成后恢复交互。
+- [提交历史](Editors.GitManager/DiffView.xaml)左侧的提交和文件列表使用原生选中底色，移除蓝色竖线和虚线框。其他管理页的列表标记保留。[提交说明](Editors.GitManager/ChangeList.xaml)及[Git 环境详情](Editors.GitManager/GitPanel.xaml)取消折叠。已更新中英文指南和四张示例图。包 02 的顶部标签及 Git 业务逻辑保持不变。
+- 用 AE v0.81 原生控件和独立 Git 仓库复现包 02 的两处灰块。包 03 在中文深浅主题 150% 和英文深色主题 125% 下离屏核对了 66 个文件的侧栏、管理期间的禁用状态、远程刷新、提交历史、干净工作区及本地管理页。原生深浅主题均能解析 25 个动态资源键。预览在本机 `.local/native-gui-9a3fc08e/test03-*/`。[离屏宿主](Test.GitManager.Host/Program.cs)新增禁用底色、选中态和常显内容的回归检查。
+- `packages/test/GitManager-0.6.2-AE0.81-test-03.zip` 的 SHA-256 为 `5A8C223F383C6A0AE616BFCCA14D6F469514D7E9F2F72D48C2795B64858D3EFE`。82 项自动化测试通过，2 项可选联网测试跳过。解压件通过离屏宿主回归。AE 退出后用 v0.81 安装器安装，3 个文件与测试包逐一匹配。包 02 备份在 `%USERPROFILE%\AssetEditor\PluginBackups\git-manager-0.6.2-test02-before-test03-20261226-110637\previous`。两个测试包均显示 0.6.2，包 03 的 DLL 哈希以 `CC5DCABF` 开头。未启动日用 AE，待用户验收，未发布。
+
+## 原生 AE 侧栏标签 · v0.6.2 测试包 02 · 2026-12-26
+
+- [侧栏标签](Editors.GitManager/SidebarTabs.xaml)共用无边框模板。选中项用 AE 主题底色区分，悬停时只改变未选中项底色，键盘焦点用标题加粗提示。已移除灰色外框、焦点虚线和底部蓝线。保留等宽布局、长标题省略及提示，未改动 AE、其他插件或 Git 逻辑。
+- [离屏宿主](Test.GitManager.Host/Program.cs)新增深浅主题检查，切换两页后核对标签等宽，并逐行检查底色，覆盖最后一行像素。本机另用 v0.81 主窗口及模拟数据，在原生深浅主题下分别验证 100%、125%、150%、200% 缩放。切页、模拟悬停与焦点、搜索和展开状态保留、隐藏与重新显示均通过。解压件在 150% 下另验证了运行中切换深浅主题。预览在 `.local/native-tabs-799d301f/test02-*/`。
+- `packages/test/GitManager-0.6.2-AE0.81-test-02.zip` 的 SHA-256 为 `8D5BDCBF32BF8B2969B6EE2009065DF5AE7F4893FCB3B04C7F6AFA838DA1DE95`。自动化测试 82 项通过，跳过 2 项可选联网测试。解压件通过宿主回归，3 个文件与开发副本一致。[run.cmd](run.cmd) 的 `--check` 已通过。
+- 按用户要求通过 AE v0.81 安装器将测试包 02 装入日用环境。正常启动后核对 3 个文件的 SHA-256，日志确认已注册 Git Manager 0.6.2，BetterUI 仍禁用。原版 0.6.1 的 4 个文件已校验备份到 `%USERPROFILE%\AssetEditor\PluginBackups\git-manager-0.6.1-before-0.6.2-test02-20261226-104919\previous`。待用户验收，未发布。
+
 ## v0.6.1 正式版 · 2026-12-24
 
 - **发布结果**　[正式 ZIP](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/releases/download/v0.6.1/git-manager-0.6.1.zip) 共 257,051 字节，SHA-256 为 `118A2DDFAFE7854C24F53620B69013E6FE1786882FD3E4B2BE99886EA88860E0`。标签 [v0.6.1](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/tree/v0.6.1) 对应 `0d3696c`。[主分支构建](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/actions/runs/51613582898)和[标签发布](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/actions/runs/51614396140)均成功，每次 82 项通过、2 项可选的匿名联网测试跳过。已验证附件来源证明、工作流、标签和提交。

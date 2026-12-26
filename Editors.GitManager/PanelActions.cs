@@ -296,7 +296,6 @@ internal static class GitWindows
             Width = Math.Min(width, area.Width), Height = Math.Min(height, area.Height),
             MinWidth = 485, MinHeight = Math.Min(525, area.Height), WindowStartupLocation = WindowStartupLocation.CenterOwner
         };
-        // The host's template provides the titlebar and caption buttons that BetterUI themes.
         window.SetResourceReference(Window.StyleProperty, "CustomWindowStyle");
         window.SetResourceReference(Window.BackgroundProperty, "App.Background");
         window.SetResourceReference(Window.ForegroundProperty, "Window.Static.Foreground");

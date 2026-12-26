@@ -1,19 +1,19 @@
 # Git Manager
 
-[简体中文](README.md) · **English** · [Download the plugin ZIP](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/releases/download/v0.6.1/git-manager-0.6.1.zip)
+[简体中文](README.md) · **English** · [Download the plugin ZIP](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/releases/download/v0.6.2/git-manager-0.6.2.zip)
 
 Imagine you change a unit’s armour from **80** to **90**. You try it in the game and decide you liked 80 better. How do you get it back?
 
 Keep a copy of the 80 version before you change it. Then keep the 90 version too. Each time you ask Git to remember a version, you make a **commit**.
 
-This guide is for **AssetEditor v0.81 on Windows**. We’ll call it AE. Git Manager v0.6.1 works locally without an account or BetterUI. You can also use GitHub to work on another computer or with a friend. A **commit** saves a version on this computer. A **push** sends commits to GitHub.
+This guide is for **AssetEditor v0.81 on Windows**. We’ll call it AE. Git Manager uses AE’s native interface and works locally without an account. You can also use GitHub to work on another computer or with a friend. A **commit** saves a version on this computer. A **push** sends commits to GitHub.
 
 **Try this on a copy of your own project first.** Saving in AE writes your edits to a file. Making a commit in Git lets you come back to that version later.
 
 ## Step 1 · Install the plugin in AE
 
 1. Open AE. Click **File → Settings** at the top left. Choose **Plugins**, then **Browse**.
-2. Type **Git Manager** in the search box. Select it and click **Install**. If you already have it, click **Update**. If the list doesn’t show 0.6.1 yet, use the ZIP below.
+2. Type **Git Manager** in the search box. Select it and click **Install**. If you already have it, click **Update**. If the list doesn’t show 0.6.2 yet, use the ZIP below.
 3. Wait for the download to finish. When you see **Needs a restart**, click **Save**.
 4. Save your work, close AE and open it again.
 
@@ -21,7 +21,7 @@ This guide is for **AssetEditor v0.81 on Windows**. We’ll call it AE. Git Mana
 
 **Can’t find it?** Click **Refresh**. If it still doesn’t appear, follow the steps below. If it’s already installed, skip to Step 2.
 
-1. [Download git-manager-0.6.1.zip](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/releases/download/v0.6.1/git-manager-0.6.1.zip). **Leave it zipped.** This is the only file you need from the [release page](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/releases/tag/v0.6.1).
+1. [Download git-manager-0.6.2.zip](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/releases/download/v0.6.2/git-manager-0.6.2.zip). **Leave it zipped.** This is the only file you need from the [release page](https://github.com/Szy-Cathay/TheAssetEditor-Plugin-GitManager/releases/tag/v0.6.2).
 2. Go back to **File → Settings → Plugins → Browse**. Click **Install from file…** at the top right and pick the ZIP.
 3. Wait for AE to finish reading the file, then click **Save**. Save your work, restart AE and check for **Loaded** as described above.
 
@@ -52,7 +52,7 @@ Check the name at the top of **Git Manager**. If it’s the wrong project, go ba
 1. Save your files in AE. Open **Git Manager**. If you started with an empty project, add a file first.
 2. If you see **Initialize repository**, click it and check the folder before you confirm. A repository is where Git keeps the history. If you already see a branch name such as `main`, skip this step.
 3. Find your file under **Changes**. Click **+** at its right. The file moves to **Staged**, which means “include this in the next version.” Repeat for each file you want to keep. Picked the wrong file? Click **−** to take it off the list. Your edits stay on disk.
-4. Type something you’ll recognize in **Commit message**, like `Armour 80`. Click the heading if the box is hidden. Then click **Review commit…**.
+4. Type something you’ll recognize in **Commit message**, like `Armour 80`. Then click **Review commit…**.
 5. **Check the file list.** Everything under **Staged** goes into the commit. An arrow ↗ marks a file outside this project. If you don’t recognize a file, click **Cancel** and find out who it belongs to first.
 6. Fill in **Name** and **Email** if they’re blank. They become part of this record. When the list looks right, click **Commit locally**.
 
@@ -60,7 +60,7 @@ Check the name at the top of **Git Manager**. If it’s the wrong project, go ba
 
 ## Step 5 · Save the next version
 
-Change the armour to 90 and save the file in AE. Return to Git Manager and follow these two pictures. Our example file is called `armour.lua`. Yours can have a different name.
+Change the armour to 90 and save the file in AE. Return to Git Manager and follow these two pictures. Our example file is called `armour.lua`. Yours can have a different name. The commit message box stays visible.
 
 | ① Click + next to the file | ② Write a message and click Review commit… |
 | --- | --- |
@@ -171,7 +171,7 @@ The number counts files you still need to resolve across the repository, includi
 
 - `?` means new and untracked, `A` added, `M` modified, `D` deleted and `R` renamed. Manage nested repositories and submodules separately. Check `aeproject.json` for local paths before committing it.
 - **Commit history** shows 50 entries per page. Binary files show a change notice. Long text previews may be shortened. Merge commits are compared with their first parent.
-- Press `Ctrl+Shift+F` to return to file search. Expand the Git version at the bottom to see its path and the checks for Git LFS and Git Credential Manager. Message drafts stay with each project until AE closes. Editing your name or email during review leaves your global Git settings alone.
+- Press `Ctrl+Shift+F` to return to file search. The bottom of the sidebar shows the Git version, executable path and checks for Git LFS and Git Credential Manager. Message drafts stay with each project until AE closes. Editing your name or email during review leaves your global Git settings alone.
 - If AE reports a change to project settings, close and reopen the project and check the game and output paths. Git ignore rules affect which new files Git lists. AE exclusions control what goes into a pack.
 
 </details>

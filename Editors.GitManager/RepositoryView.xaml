@@ -33,48 +33,26 @@
                 </Style.Triggers>
             </Style>
             <local:SameTarget x:Key="SameTarget"/>
-            <!-- Preserve the command-based page switch. Native tabs have borders, while BetterUI
-                 exposes a borderless control surface. Its optional brush is also the live switch. -->
             <Style x:Key="SectionTab" TargetType="Button">
-                <Setter Property="Tag" Value="{DynamicResource Appearance.Surface.Control}"/>
                 <Setter Property="Padding" Value="5,7"/>
                 <Setter Property="Cursor" Value="Hand"/>
                 <Setter Property="Foreground" Value="{DynamicResource Window.Static.Foreground}"/>
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="Button">
-                            <Border x:Name="Face" CornerRadius="4,4,0,0" Background="Transparent"
-                                    BorderThickness="1,1,1,0" BorderBrush="Transparent" Padding="{TemplateBinding Padding}">
+                            <Border x:Name="Face" Background="{DynamicResource TabItem.Static.Background}"
+                                    BorderThickness="1,1,1,0" BorderBrush="{DynamicResource TabItem.Static.Border}" Padding="{TemplateBinding Padding}">
                                 <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Face" Property="Background" Value="{DynamicResource Appearance.Hover}"/>
-                                </Trigger>
-                                <DataTrigger Binding="{Binding Active}" Value="True">
-                                    <Setter TargetName="Face" Property="Background" Value="{DynamicResource Appearance.Surface.Control}"/>
-                                </DataTrigger>
-                                <Trigger Property="Tag" Value="{x:Null}">
-                                    <Setter TargetName="Face" Property="CornerRadius" Value="0"/>
-                                    <Setter TargetName="Face" Property="Background" Value="{DynamicResource TabItem.Static.Background}"/>
-                                    <Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource TabItem.Static.Border}"/>
-                                </Trigger>
-                                <MultiTrigger>
-                                    <MultiTrigger.Conditions>
-                                        <Condition Property="Tag" Value="{x:Null}"/>
-                                        <Condition Property="IsMouseOver" Value="True"/>
-                                    </MultiTrigger.Conditions>
                                     <Setter TargetName="Face" Property="Background" Value="{DynamicResource TabItem.MouseOver.Background}"/>
                                     <Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource TabItem.MouseOver.Border}"/>
-                                </MultiTrigger>
-                                <MultiDataTrigger>
-                                    <MultiDataTrigger.Conditions>
-                                        <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="{x:Null}"/>
-                                        <Condition Binding="{Binding Active}" Value="True"/>
-                                    </MultiDataTrigger.Conditions>
+                                </Trigger>
+                                <DataTrigger Binding="{Binding Active}" Value="True">
                                     <Setter TargetName="Face" Property="Background" Value="{DynamicResource TabItem.Selected.Background}"/>
                                     <Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource TabItem.Selected.Border}"/>
-                                </MultiDataTrigger>
+                                </DataTrigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
                     </Setter.Value>
@@ -85,7 +63,7 @@
                 <Setter Property="ItemTemplate">
                     <Setter.Value>
                         <DataTemplate>
-                            <Button local:HostStyle.Layer="{StaticResource ActionButton}" CommandParameter="{Binding}" IsEnabled="{Binding Enabled}" Margin="0,7,8,0" MinWidth="74" MinHeight="30" Padding="13,5"
+                            <Button Style="{StaticResource ActionButton}" CommandParameter="{Binding}" IsEnabled="{Binding Enabled}" Margin="0,7,8,0" MinWidth="74" MinHeight="30" Padding="13,5"
                                     Command="{Binding DataContext.ActionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
                                 <TextBlock Text="{Binding Text}" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="300"/>
                             </Button>
@@ -103,7 +81,7 @@
             <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <DockPanel Margin="16,12,16,12">
-            <Button local:HostStyle.Layer="{StaticResource Command}" Content="{l:Loc GitManager.Reload}" DockPanel.Dock="Right"
+            <Button Style="{StaticResource Command}" Content="{l:Loc GitManager.Reload}" DockPanel.Dock="Right"
                     VerticalAlignment="Center" Command="{Binding RefreshCommand}" Margin="14,0,0,0"/>
             <DockPanel DockPanel.Dock="Right" MaxWidth="250" VerticalAlignment="Center">
                 <Ellipse Width="7" Height="7" Margin="0,0,7,0">
@@ -150,17 +128,17 @@
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="14,12,10,10">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Visibility="{Binding Versions, Converter={StaticResource Show}}">
-                            <Button IsEnabled="{Binding CanPrevious}" local:HostStyle.Layer="{StaticResource Tool}" MinWidth="24" Content="‹"
+                            <Button IsEnabled="{Binding CanPrevious}" Style="{StaticResource Tool}" MinWidth="24" Content="‹"
                                     Command="{Binding PreviousCommand}" ToolTip="{l:Loc GitManager.Previous}"/>
                             <TextBlock Text="{Binding PageNumber}" VerticalAlignment="Center" Margin="7,0"/>
-                            <Button IsEnabled="{Binding CanNext}" local:HostStyle.Layer="{StaticResource Tool}" MinWidth="24" Content="›"
+                            <Button IsEnabled="{Binding CanNext}" Style="{StaticResource Tool}" MinWidth="24" Content="›"
                                     Command="{Binding NextCommand}" ToolTip="{l:Loc GitManager.Next}"/>
                         </StackPanel>
                         <TextBlock Text="{Binding PageTitle}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding PageTitle}"/>
                     </DockPanel>
                     <TextBlock DockPanel.Dock="Top" Text="{l:Loc GitManager.EmptyList}" Style="{StaticResource Detail}" Margin="14,8"
                                Visibility="{Binding Empty, Converter={StaticResource Show}}"/>
-                    <ListBox x:Name="TargetList" Style="{StaticResource FlatList}" ItemsSource="{Binding Targets}"
+                    <ListBox x:Name="TargetList" Style="{StaticResource NativeSelectionList}" ItemsSource="{Binding Targets}"
                              SelectedItem="{Binding Selected, Mode=TwoWay, NotifyOnTargetUpdated=True}">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
@@ -200,7 +178,7 @@
                     <StackPanel>
                         <DockPanel Visibility="{Binding HasDetails, Converter={StaticResource Show}}">
                             <Button DockPanel.Dock="Right" Visibility="{Binding HasConflictFile, Converter={StaticResource Show}}"
-                                    local:HostStyle.Layer="{StaticResource Command}" Content="{l:Loc GitManager.ConflictDiff}" Command="{Binding ConflictDiffCommand}"/>
+                                    Style="{StaticResource Command}" Content="{l:Loc GitManager.ConflictDiff}" Command="{Binding ConflictDiffCommand}"/>
                             <StackPanel>
                                 <TextBlock Text="{Binding Caption}" Style="{StaticResource Heading}" ToolTip="{Binding Caption}"/>
                                 <TextBlock Text="{Binding Subtitle}" Margin="0,4,0,0">
@@ -217,13 +195,13 @@
                         <TextBlock Text="{Binding Info}" Style="{StaticResource Detail}" Margin="0,9,0,5"
                                    Visibility="{Binding HasGuidance, Converter={StaticResource Show}}"/>
                         <DockPanel Margin="0,8,0,6" Visibility="{Binding HasFiles, Converter={StaticResource Show}}">
-                            <Button DockPanel.Dock="Right" local:HostStyle.Layer="{StaticResource Command}" Content="{l:Loc GitManager.Diff}"
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Command}" Content="{l:Loc GitManager.Diff}"
                                     Command="{Binding DiffCommand}" IsEnabled="{Binding CanDiff}"/>
                             <TextBlock Text="{Binding FilesTitle}" VerticalAlignment="Center" FontWeight="SemiBold"/>
                         </DockPanel>
                     </StackPanel>
                     <Grid Grid.Row="1">
-                        <ListBox x:Name="FileList" Background="{DynamicResource ListBox.Static.Background}" Style="{StaticResource FlatList}"
+                        <ListBox x:Name="FileList" Background="{DynamicResource ListBox.Static.Background}" Style="{StaticResource NativeSelectionList}"
                                  ItemsSource="{Binding Files}" ItemTemplate="{StaticResource ReviewFile}" SelectedItem="{Binding File, Mode=TwoWay, NotifyOnTargetUpdated=True}"
                                  Visibility="{Binding HasFiles, Converter={StaticResource Show}}"/>
                         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="10,0" MaxWidth="360">
@@ -248,17 +226,17 @@
                             <UniformGrid Rows="1" Visibility="{Binding NeedIdentity, Converter={StaticResource Show}}" Margin="0,8,0,0">
                                 <StackPanel Margin="0,0,6,0">
                                     <TextBlock Text="{l:Loc GitManager.Author}"/>
-                                    <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" local:HostStyle.Layer="{StaticResource Field}"/>
+                                    <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Field}"/>
                                 </StackPanel>
                                 <StackPanel>
                                     <TextBlock Text="{l:Loc GitManager.Email}"/>
-                                    <TextBox Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}" local:HostStyle.Layer="{StaticResource Field}"/>
+                                    <TextBox Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Field}"/>
                                 </StackPanel>
                             </UniformGrid>
                             <StackPanel Visibility="{Binding ShowInput, Converter={StaticResource Show}}">
                                 <Border Style="{StaticResource Divider}" Margin="0,12,0,10"/>
                                 <TextBlock Text="{Binding InputTitle}" FontWeight="SemiBold" Margin="0,0,0,6"/>
-                                <TextBox local:HostStyle.Layer="{StaticResource Field}" Text="{Binding Input, UpdateSourceTrigger=PropertyChanged}"
+                                <TextBox Style="{StaticResource Field}" Text="{Binding Input, UpdateSourceTrigger=PropertyChanged}"
                                          AutomationProperties.Name="{Binding InputTitle}"/>
                                 <CheckBox Content="{l:Loc GitManager.IncludeNew}" IsChecked="{Binding IncludeNew}" Margin="0,8,0,0"
                                           Visibility="{Binding Stashes, Converter={StaticResource Show}}"/>
@@ -281,7 +259,7 @@
                     <TextBlock Text="{Binding Feedback}" TextWrapping="Wrap"/>
                 </Border>
                 <TextBlock Visibility="{Binding SettingsChanged, Converter={StaticResource Show}}" Text="{l:Loc GitManager.Reopen}" TextWrapping="Wrap" Margin="16,5"/>
-                <TextBox local:HostStyle.Layer="{StaticResource Field}" Visibility="{Binding HasBackup, Converter={StaticResource Show}}"
+                <TextBox Style="{StaticResource Field}" Visibility="{Binding HasBackup, Converter={StaticResource Show}}"
                          Text="{Binding BackupPath, Mode=OneWay}" IsReadOnly="True" Margin="14,4" ToolTip="{l:Loc GitManager.CopyPath}"/>
             </StackPanel>
         </ScrollViewer>

@@ -1,10 +1,15 @@
 <UserControl x:Class="Editors.GitManager.DiffView"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- xmlns:local="clr-namespace:Editors.GitManager"
  xmlns:l="clr-namespace:Shared.Ui.Common;assembly=Shared.Ui"
  Background="{DynamicResource App.Background}" Foreground="{DynamicResource Window.Static.Foreground}" UseLayoutRounding="True">
-    <UserControl.Resources><ResourceDictionary Source="GitStyles.xaml"/></UserControl.Resources>
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="GitStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
     <Grid>
         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
         <Grid Width="265" Background="{DynamicResource Window.Static.Background}" Visibility="{Binding History, Converter={StaticResource Show}}">
@@ -13,13 +18,13 @@
             </Grid.RowDefinitions>
             <DockPanel Margin="12,12,12,10">
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                    <Button Command="{Binding PreviousCommand}" local:HostStyle.Layer="{StaticResource Tool}" MinWidth="25" Content="‹" ToolTip="{l:Loc GitManager.Previous}"/>
+                    <Button Command="{Binding PreviousCommand}" Style="{StaticResource Tool}" MinWidth="25" Content="‹" ToolTip="{l:Loc GitManager.Previous}"/>
                     <TextBlock Margin="10,0" VerticalAlignment="Center" Text="{Binding Page}"/>
-                    <Button Command="{Binding NextCommand}" local:HostStyle.Layer="{StaticResource Tool}" MinWidth="25" Content="›" ToolTip="{l:Loc GitManager.Next}"/>
+                    <Button Command="{Binding NextCommand}" Style="{StaticResource Tool}" MinWidth="25" Content="›" ToolTip="{l:Loc GitManager.Next}"/>
                 </StackPanel>
                 <TextBlock Text="{l:Loc GitManager.History}" Style="{StaticResource Heading}"/>
             </DockPanel>
-            <ListBox x:Name="CommitList" Grid.Row="1" ItemsSource="{Binding Commits}" SelectedItem="{Binding SelectedCommit, Mode=TwoWay, NotifyOnTargetUpdated=True}" Style="{StaticResource FlatList}">
+            <ListBox x:Name="CommitList" Grid.Row="1" ItemsSource="{Binding Commits}" SelectedItem="{Binding SelectedCommit, Mode=TwoWay, NotifyOnTargetUpdated=True}" Style="{StaticResource NativeSelectionList}">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
                         <StackPanel Margin="10,8" ToolTip="{Binding Id}">
@@ -33,7 +38,7 @@
                 <TextBlock Text="{l:Loc GitManager.ChangedFiles}" FontWeight="SemiBold"/>
             </Border>
             <ListBox x:Name="ChangedFiles" Grid.Row="3" ItemsSource="{Binding Files}" SelectedItem="{Binding SelectedFile, Mode=TwoWay, NotifyOnTargetUpdated=True}"
-                     ItemTemplate="{StaticResource ReviewFile}" Style="{StaticResource FlatList}"/>
+                     ItemTemplate="{StaticResource ReviewFile}" Style="{StaticResource NativeSelectionList}"/>
         </Grid>
         <Border Grid.Column="1" BorderBrush="{DynamicResource App.Border}" BorderThickness="1,0,0,0">
             <Grid>
@@ -43,7 +48,7 @@
                 <StackPanel Margin="16,14,16,12">
                     <TextBlock Text="{Binding Root}" Style="{StaticResource Path}"/>
                     <TextBlock Text="{Binding Context}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,6"/>
-                    <TextBox Text="{Binding Message, Mode=OneWay}" local:HostStyle.Layer="{StaticResource Field}" Visibility="{Binding History, Converter={StaticResource Show}}"
+                    <TextBox Text="{Binding Message, Mode=OneWay}" Style="{StaticResource Field}" Visibility="{Binding History, Converter={StaticResource Show}}"
                              MaxHeight="84" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" IsReadOnly="True" Margin="0,0,0,12"/>
                     <TextBlock Style="{StaticResource Heading}" Text="{Binding Title}" ToolTip="{Binding Title}"/>
                     <TextBlock Margin="0,6,0,0" Text="{Binding Summary}" TextWrapping="Wrap"/>

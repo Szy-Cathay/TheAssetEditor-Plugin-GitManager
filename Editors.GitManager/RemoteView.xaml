@@ -30,7 +30,7 @@
     <DockPanel>
         <Border DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource App.Border}" Padding="16,9" MinHeight="42">
             <DockPanel>
-                <Button DockPanel.Dock="Right" Margin="10,0,0,0" local:HostStyle.Layer="{StaticResource Tool}"
+                <Button DockPanel.Dock="Right" Margin="10,0,0,0" Style="{StaticResource Tool}"
                         Command="{Binding CancelCommand}" Content="{l:Loc GitManager.Cancel}" Visibility="{Binding CanCancel, Converter={StaticResource Show}}"/>
                 <ProgressBar DockPanel.Dock="Left" IsIndeterminate="{Binding Busy}" Width="64" Height="4" Margin="0,0,12,0"
                              Visibility="{Binding Busy, Converter={StaticResource Show}}"/>
@@ -61,7 +61,7 @@
         </Border>
         <Border DockPanel.Dock="Top" Padding="16,13" BorderBrush="{DynamicResource App.Border}" BorderThickness="0,0,0,1">
             <DockPanel>
-                <Button DockPanel.Dock="Right" Margin="12,0,0,0" local:HostStyle.Layer="{StaticResource Command}" VerticalAlignment="Center"
+                <Button DockPanel.Dock="Right" Margin="12,0,0,0" Style="{StaticResource Command}" VerticalAlignment="Center"
                         Command="{Binding ActionCommand}" CommandParameter="Refresh" IsEnabled="{Binding Idle}" Content="{l:Loc GitManager.RefreshLocal}"/>
                 <StackPanel>
                     <DockPanel>
@@ -81,25 +81,25 @@
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Top" Margin="14,16,8,11" FontWeight="SemiBold" Text="{l:Loc GitManager.RemoteList}"/>
                     <Button DockPanel.Dock="Bottom" CommandParameter="Account" Command="{Binding ActionCommand}" Tag="{Binding Account}"
-                            local:HostStyle.Layer="{StaticResource Navigation}" Margin="10,0,10,12">
+                            Style="{StaticResource Navigation}" Margin="10,0,10,12">
                         <TextBlock Text="{l:Loc GitManager.AccountTools}" TextWrapping="Wrap" TextAlignment="Center"/>
                     </Button>
                     <Button DockPanel.Dock="Bottom" CommandParameter="Lfs" Command="{Binding ActionCommand}" Visibility="{Binding Root, Converter={StaticResource Show}}"
-                            local:HostStyle.Layer="{StaticResource Navigation}" Margin="10,0,10,7" Tag="{Binding LargeFiles}" Content="Git LFS"/>
+                            Style="{StaticResource Navigation}" Margin="10,0,10,7" Tag="{Binding LargeFiles}" Content="Git LFS"/>
                     <Button DockPanel.Dock="Bottom" CommandParameter="Clone" Command="{Binding ActionCommand}" IsEnabled="{Binding HasGit}"
-                            local:HostStyle.Layer="{StaticResource Navigation}" Tag="{Binding Cloning}" Margin="10,0,10,7">
+                            Style="{StaticResource Navigation}" Tag="{Binding Cloning}" Margin="10,0,10,7">
                         <TextBlock Text="{l:Loc GitManager.Clone}" TextWrapping="Wrap" TextAlignment="Center"/>
                     </Button>
                     <Button DockPanel.Dock="Bottom" CommandParameter="NewRepo" Command="{Binding ActionCommand}"
-                            local:HostStyle.Layer="{StaticResource Navigation}" Tag="{Binding Creating}" Margin="10,0,10,7">
+                            Style="{StaticResource Navigation}" Tag="{Binding Creating}" Margin="10,0,10,7">
                         <TextBlock Text="{l:Loc GitManager.NewRepo}" TextWrapping="Wrap" TextAlignment="Center"/>
                     </Button>
                     <Button DockPanel.Dock="Bottom" CommandParameter="Add" Command="{Binding ActionCommand}" Visibility="{Binding Root, Converter={StaticResource Show}}"
-                            local:HostStyle.Layer="{StaticResource Navigation}" Tag="{Binding Adding}" Margin="10,9,10,7">
+                            Style="{StaticResource Navigation}" Tag="{Binding Adding}" Margin="10,9,10,7">
                         <TextBlock Text="{l:Loc GitManager.AddRemote}" TextWrapping="Wrap" TextAlignment="Center"/>
                     </Button>
                     <ListBox x:Name="RemoteList" ItemsSource="{Binding Remotes}" SelectedItem="{Binding Highlight, Mode=TwoWay, NotifyOnTargetUpdated=True}"
-                             Style="{StaticResource FlatList}" Margin="4,0">
+                             Style="{StaticResource NativeSelectionList}" Margin="4,0">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <StackPanel Margin="10,9">
@@ -120,14 +120,14 @@
                     <StackPanel Margin="0,0,10,0">
                         <TextBlock Style="{StaticResource Heading}" Text="{Binding FormTitle}"/>
                         <TextBlock Text="{l:Loc GitManager.RemoteAlias}" Margin="0,19,0,6"/>
-                        <TextBox Text="{Binding Alias, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Adding}" MaxLength="64" local:HostStyle.Layer="{StaticResource Field}"/>
+                        <TextBox Text="{Binding Alias, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Adding}" MaxLength="64" Style="{StaticResource Field}"/>
                         <TextBlock Text="{l:Loc GitManager.RemoteAddress}" Margin="0,16,0,6"/>
-                        <TextBox Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}" MaxLength="300" local:HostStyle.Layer="{StaticResource Field}"/>
+                        <TextBox Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}" MaxLength="300" Style="{StaticResource Field}"/>
                         <TextBlock Margin="0,7,0,0" Style="{StaticResource Detail}" Text="https://github.com/owner/repository.git"/>
                         <TextBlock Margin="0,12,0,12" Style="{StaticResource Detail}" Text="{l:Loc GitManager.UrlHint}"/>
                         <WrapPanel>
-                            <Button local:HostStyle.Layer="{StaticResource Primary}" Margin="0,6,8,0" Content="{l:Loc GitManager.SaveRemote}" Command="{Binding ActionCommand}" CommandParameter="Save"/>
-                            <Button local:HostStyle.Layer="{StaticResource Action}" Content="{l:Loc GitManager.Cancel}" Command="{Binding ActionCommand}" CommandParameter="List"/>
+                            <Button Style="{StaticResource Primary}" Margin="0,6,8,0" Content="{l:Loc GitManager.SaveRemote}" Command="{Binding ActionCommand}" CommandParameter="Save"/>
+                            <Button Style="{StaticResource Action}" Content="{l:Loc GitManager.Cancel}" Command="{Binding ActionCommand}" CommandParameter="List"/>
                         </WrapPanel>
                     </StackPanel>
                 </ScrollViewer>
@@ -136,11 +136,11 @@
                         <TextBlock Style="{StaticResource Heading}" Text="{Binding Selected.Label}" ToolTip="{Binding Selected.Label}"/>
                         <TextBlock Style="{StaticResource Path}" Margin="0,4,0,0" Text="{Binding Selected.Endpoint.Url}"/>
                         <WrapPanel Margin="0,7,0,3" Visibility="{Binding Manageable, Converter={StaticResource Show}}">
-                            <Button local:HostStyle.Layer="{StaticResource Primary}" MinWidth="{StaticResource ActionMinWidth}" Margin="0,6,8,0" Command="{Binding ActionCommand}" CommandParameter="Fetch" Content="{l:Loc GitManager.Fetch}"/>
-                            <Button local:HostStyle.Layer="{StaticResource Action}" Command="{Binding ActionCommand}" CommandParameter="Pull" IsEnabled="{Binding CanPull}" Content="{l:Loc GitManager.Pull}"/>
-                            <Button local:HostStyle.Layer="{StaticResource Action}" Command="{Binding ActionCommand}" CommandParameter="Push" IsEnabled="{Binding CanPush}" Content="{Binding PushLabel}"/>
-                            <Button local:HostStyle.Layer="{StaticResource Action}" Command="{Binding ActionCommand}" CommandParameter="Edit" Content="{l:Loc GitManager.ChangeRemote}"/>
-                            <Button local:HostStyle.Layer="{StaticResource Action}" Command="{Binding ActionCommand}" CommandParameter="Remove" Content="{l:Loc GitManager.Unlink}"/>
+                            <Button Style="{StaticResource Primary}" MinWidth="{StaticResource ActionMinWidth}" Margin="0,6,8,0" Command="{Binding ActionCommand}" CommandParameter="Fetch" Content="{l:Loc GitManager.Fetch}"/>
+                            <Button Style="{StaticResource Action}" Command="{Binding ActionCommand}" CommandParameter="Pull" IsEnabled="{Binding CanPull}" Content="{l:Loc GitManager.Pull}"/>
+                            <Button Style="{StaticResource Action}" Command="{Binding ActionCommand}" CommandParameter="Push" IsEnabled="{Binding CanPush}" Content="{Binding PushLabel}"/>
+                            <Button Style="{StaticResource Action}" Command="{Binding ActionCommand}" CommandParameter="Edit" Content="{l:Loc GitManager.ChangeRemote}"/>
+                            <Button Style="{StaticResource Action}" Command="{Binding ActionCommand}" CommandParameter="Remove" Content="{l:Loc GitManager.Unlink}"/>
                         </WrapPanel>
                         <Border Style="{StaticResource Divider}"/>
                         <TextBlock FontWeight="SemiBold" Text="{Binding TrackingHint}" TextWrapping="Wrap"/>
@@ -148,13 +148,13 @@
                         <TextBlock Margin="0,14,0,6" FontWeight="SemiBold" Text="{l:Loc GitManager.RemoteBranches}"/>
                     </StackPanel>
                     <WrapPanel DockPanel.Dock="Bottom" Visibility="{Binding Manageable, Converter={StaticResource Show}}">
-                        <Button local:HostStyle.Layer="{StaticResource Action}" Command="{Binding ActionCommand}" CommandParameter="Track" IsEnabled="{Binding CanTrack}" Content="{l:Loc GitManager.TrackSelected}"/>
-                        <Button local:HostStyle.Layer="{StaticResource Action}" Command="{Binding ActionCommand}" CommandParameter="Create" IsEnabled="{Binding CanCreate}" Content="{l:Loc GitManager.NewTracking}"/>
-                        <Button local:HostStyle.Layer="{StaticResource Action}" Command="{Binding ActionCommand}" CommandParameter="Untrack" IsEnabled="{Binding CanUntrack}" Content="{l:Loc GitManager.Untrack}"/>
+                        <Button Style="{StaticResource Action}" Command="{Binding ActionCommand}" CommandParameter="Track" IsEnabled="{Binding CanTrack}" Content="{l:Loc GitManager.TrackSelected}"/>
+                        <Button Style="{StaticResource Action}" Command="{Binding ActionCommand}" CommandParameter="Create" IsEnabled="{Binding CanCreate}" Content="{l:Loc GitManager.NewTracking}"/>
+                        <Button Style="{StaticResource Action}" Command="{Binding ActionCommand}" CommandParameter="Untrack" IsEnabled="{Binding CanUntrack}" Content="{l:Loc GitManager.Untrack}"/>
                     </WrapPanel>
                     <Grid>
                         <TextBlock Style="{StaticResource Detail}" Visibility="{Binding NoBranches, Converter={StaticResource Show}}" Text="{Binding EmptyBranches}" Margin="0,9,0,0"/>
-                        <ListBox x:Name="BranchList" Style="{StaticResource FlatList}" ItemsSource="{Binding Selected.Branches}"
+                        <ListBox x:Name="BranchList" Style="{StaticResource NativeSelectionList}" ItemsSource="{Binding Selected.Branches}"
                                  SelectedItem="{Binding Branch, Mode=TwoWay, NotifyOnTargetUpdated=True}" Visibility="{Binding HasBranches, Converter={StaticResource Show}}">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
@@ -179,8 +179,8 @@
                         <Border Style="{StaticResource Divider}"/>
                         <TextBlock Style="{StaticResource Detail}" Text="{Binding SyncNote}" Margin="0,0,0,5"/>
                         <WrapPanel>
-                            <Button local:HostStyle.Layer="{StaticResource Primary}" Margin="0,6,8,0" Content="{Binding ApplyLabel}" Command="{Binding ActionCommand}" CommandParameter="ApplySync"/>
-                            <Button local:HostStyle.Layer="{StaticResource Action}" Content="{l:Loc GitManager.Cancel}" Command="{Binding ActionCommand}" CommandParameter="List"/>
+                            <Button Style="{StaticResource Primary}" Margin="0,6,8,0" Content="{Binding ApplyLabel}" Command="{Binding ActionCommand}" CommandParameter="ApplySync"/>
+                            <Button Style="{StaticResource Action}" Content="{l:Loc GitManager.Cancel}" Command="{Binding ActionCommand}" CommandParameter="List"/>
                         </WrapPanel>
                     </StackPanel>
                     <Grid>
@@ -204,7 +204,7 @@
                             <RowDefinition Height="3*"/>
                         </Grid.RowDefinitions>
                         <TextBlock Text="{Binding CommitCount}" FontWeight="SemiBold" Margin="0,0,0,5"/>
-                        <ListBox Grid.Row="1" ItemsSource="{Binding Plan.Commits}" Style="{StaticResource FlatList}">
+                        <ListBox Grid.Row="1" x:Name="ReviewCommits" ItemsSource="{Binding Plan.Commits}" Style="{StaticResource NativeSelectionList}">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <DockPanel Margin="8,5" ToolTip="{Binding Byline}">
@@ -215,11 +215,11 @@
                             </ListBox.ItemTemplate>
                         </ListBox>
                         <DockPanel Grid.Row="2" Margin="0,6,0,5">
-                            <Button DockPanel.Dock="Right" local:HostStyle.Layer="{StaticResource Command}" Content="{l:Loc GitManager.Diff}"
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Command}" Content="{l:Loc GitManager.Diff}"
                                     Command="{Binding ActionCommand}" CommandParameter="Diff" IsEnabled="{Binding ElementName=ReviewFiles, Path=HasItems}"/>
                             <TextBlock Text="{Binding FileCount}" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         </DockPanel>
-                        <ListBox Grid.Row="3" x:Name="ReviewFiles" ItemsSource="{Binding Plan.Files}" SelectedItem="{Binding ReviewFile, Mode=TwoWay, NotifyOnTargetUpdated=True}" Style="{StaticResource FlatList}">
+                        <ListBox Grid.Row="3" x:Name="ReviewFiles" ItemsSource="{Binding Plan.Files}" SelectedItem="{Binding ReviewFile, Mode=TwoWay, NotifyOnTargetUpdated=True}" Style="{StaticResource NativeSelectionList}">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <DockPanel Margin="8,4">
@@ -237,20 +237,20 @@
                         <TextBlock Margin="0,6,0,4" Text="{Binding GitAccount}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                         <TextBlock Text="{l:Loc GitManager.GcmHint}" Style="{StaticResource Detail}"/>
                         <WrapPanel IsEnabled="{Binding HasManager}" Margin="0,4,0,6">
-                            <Button local:HostStyle.Layer="{StaticResource Primary}" Margin="0,6,8,0" Command="{Binding ActionCommand}" CommandParameter="GitLogin" Content="{l:Loc GitManager.LoginGit}"/>
-                            <Button local:HostStyle.Layer="{StaticResource Action}" Command="{Binding ActionCommand}" CommandParameter="GitCheck" Content="{l:Loc GitManager.CheckGit}"/>
+                            <Button Style="{StaticResource Primary}" Margin="0,6,8,0" Command="{Binding ActionCommand}" CommandParameter="GitLogin" Content="{l:Loc GitManager.LoginGit}"/>
+                            <Button Style="{StaticResource Action}" Command="{Binding ActionCommand}" CommandParameter="GitCheck" Content="{l:Loc GitManager.CheckGit}"/>
                         </WrapPanel>
                         <Border Style="{StaticResource Divider}"/>
                         <TextBlock Text="{Binding CliTitle}" Style="{StaticResource Heading}"/>
                         <TextBlock Margin="0,6,0,4" Text="{Binding CliAccount}" FontWeight="SemiBold" TextWrapping="Wrap" Visibility="{Binding HasCli, Converter={StaticResource Show}}"/>
                         <TextBlock Margin="0,5,0,1" Text="{l:Loc GitManager.CliHint}" Style="{StaticResource Detail}"/>
                         <WrapPanel Visibility="{Binding HasCli, Converter={StaticResource Show}}" Margin="0,4,0,6">
-                            <Button local:HostStyle.Layer="{StaticResource Action}" Command="{Binding ActionCommand}" CommandParameter="CliLogin" Content="{l:Loc GitManager.LoginCli}"/>
-                            <Button local:HostStyle.Layer="{StaticResource Action}" Command="{Binding ActionCommand}" CommandParameter="CliCheck" Content="{l:Loc GitManager.CheckCli}"/>
+                            <Button Style="{StaticResource Action}" Command="{Binding ActionCommand}" CommandParameter="CliLogin" Content="{l:Loc GitManager.LoginCli}"/>
+                            <Button Style="{StaticResource Action}" Command="{Binding ActionCommand}" CommandParameter="CliCheck" Content="{l:Loc GitManager.CheckCli}"/>
                         </WrapPanel>
                         <WrapPanel Visibility="{Binding NoCli, Converter={StaticResource Show}}" Margin="0,4,0,6">
-                            <Button local:HostStyle.Layer="{StaticResource Action}" Command="{Binding ActionCommand}" CommandParameter="InstallCli" Content="{l:Loc GitManager.InstallCli}" Visibility="{Binding CanInstall, Converter={StaticResource Show}}"/>
-                            <Button local:HostStyle.Layer="{StaticResource Action}" Command="{Binding ActionCommand}" CommandParameter="Website" Content="{l:Loc GitManager.CliWebsite}"/>
+                            <Button Style="{StaticResource Action}" Command="{Binding ActionCommand}" CommandParameter="InstallCli" Content="{l:Loc GitManager.InstallCli}" Visibility="{Binding CanInstall, Converter={StaticResource Show}}"/>
+                            <Button Style="{StaticResource Action}" Command="{Binding ActionCommand}" CommandParameter="Website" Content="{l:Loc GitManager.CliWebsite}"/>
                         </WrapPanel>
                         <Border Style="{StaticResource Divider}"/>
                         <TextBlock Text="{Binding AccountNote}" Style="{StaticResource Detail}"/>

@@ -1,7 +1,6 @@
 <UserControl x:Class="Editors.GitManager.ProjectToolsView"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- xmlns:local="clr-namespace:Editors.GitManager"
  xmlns:l="clr-namespace:Shared.Ui.Common;assembly=Shared.Ui" UseLayoutRounding="True">
     <UserControl.Resources>
         <ResourceDictionary>
@@ -19,17 +18,17 @@
             <StackPanel Margin="0,0,10,0">
                 <TextBlock Style="{StaticResource Heading}" Text="{l:Loc GitManager.Clone}"/>
                 <TextBlock Style="{StaticResource Label}" Text="{l:Loc GitManager.RemoteAddress}"/>
-                <TextBox local:HostStyle.Layer="{StaticResource Field}" Text="{Binding SourceUrl, UpdateSourceTrigger=PropertyChanged}" MaxLength="300"/>
+                <TextBox Style="{StaticResource Field}" Text="{Binding SourceUrl, UpdateSourceTrigger=PropertyChanged}" MaxLength="300"/>
                 <TextBlock Style="{StaticResource Detail}" Text="https://github.com/owner/repository.git" Margin="0,5,0,0"/>
                 <TextBlock Style="{StaticResource Label}" Text="{l:Loc GitManager.ParentFolder}"/>
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Margin="8,0,0,0" local:HostStyle.Layer="{StaticResource Command}" Content="{l:Loc GitManager.BrowseFolder}" Command="{Binding ActionCommand}" CommandParameter="Browse"/>
-                    <TextBox local:HostStyle.Layer="{StaticResource Field}" Text="{Binding ParentFolder, UpdateSourceTrigger=PropertyChanged}"/>
+                    <Button DockPanel.Dock="Right" Margin="8,0,0,0" Style="{StaticResource Command}" Content="{l:Loc GitManager.BrowseFolder}" Command="{Binding ActionCommand}" CommandParameter="Browse"/>
+                    <TextBox Style="{StaticResource Field}" Text="{Binding ParentFolder, UpdateSourceTrigger=PropertyChanged}"/>
                 </DockPanel>
                 <TextBlock Style="{StaticResource Label}" Text="{l:Loc GitManager.NewFolder}"/>
-                <TextBox local:HostStyle.Layer="{StaticResource Field}" Text="{Binding NewFolder, UpdateSourceTrigger=PropertyChanged}" MaxLength="160"/>
+                <TextBox Style="{StaticResource Field}" Text="{Binding NewFolder, UpdateSourceTrigger=PropertyChanged}" MaxLength="160"/>
                 <TextBlock Style="{StaticResource Detail}" Text="{l:Loc GitManager.CloneHint}" Margin="0,12,0,0"/>
-                <Button HorizontalAlignment="Left" Margin="0,16,0,0" local:HostStyle.Layer="{StaticResource Primary}" Content="{l:Loc GitManager.CloneNow}" Command="{Binding ActionCommand}" CommandParameter="CloneNow"/>
+                <Button HorizontalAlignment="Left" Margin="0,16,0,0" Style="{StaticResource Primary}" Content="{l:Loc GitManager.CloneNow}" Command="{Binding ActionCommand}" CommandParameter="CloneNow"/>
             </StackPanel>
         </ScrollViewer>
         <DockPanel Visibility="{Binding CloneDone, Converter={StaticResource Show}}">
@@ -42,9 +41,9 @@
             <StackPanel DockPanel.Dock="Bottom">
                 <TextBlock Style="{StaticResource Detail}" Text="{Binding CopyHint}" Margin="0,10,0,2"/>
                 <WrapPanel>
-                    <Button Margin="0,8,8,0" local:HostStyle.Layer="{StaticResource Primary}" Content="{l:Loc GitManager.DownloadLfs}" Command="{Binding ActionCommand}" CommandParameter="Hydrate" Visibility="{Binding CanHydrate, Converter={StaticResource Show}}"/>
-                    <Button Margin="0,8,8,0" local:HostStyle.Layer="{StaticResource Primary}" Content="{l:Loc GitManager.OpenClone}" Command="{Binding ActionCommand}" CommandParameter="OpenClone" IsEnabled="{Binding CanOpenCopy}"/>
-                    <Button Margin="0,8,0,0" local:HostStyle.Layer="{StaticResource Command}" Content="{l:Loc GitManager.AnotherClone}" Command="{Binding ActionCommand}" CommandParameter="ResetClone"/>
+                    <Button Margin="0,8,8,0" Style="{StaticResource Primary}" Content="{l:Loc GitManager.DownloadLfs}" Command="{Binding ActionCommand}" CommandParameter="Hydrate" Visibility="{Binding CanHydrate, Converter={StaticResource Show}}"/>
+                    <Button Margin="0,8,8,0" Style="{StaticResource Primary}" Content="{l:Loc GitManager.OpenClone}" Command="{Binding ActionCommand}" CommandParameter="OpenClone" IsEnabled="{Binding CanOpenCopy}"/>
+                    <Button Margin="0,8,0,0" Style="{StaticResource Command}" Content="{l:Loc GitManager.AnotherClone}" Command="{Binding ActionCommand}" CommandParameter="ResetClone"/>
                 </WrapPanel>
             </StackPanel>
             <ListBox x:Name="ProjectList" Style="{StaticResource FlatList}" ItemsSource="{Binding Copy.Projects}" SelectedItem="{Binding Choice, Mode=TwoWay, NotifyOnTargetUpdated=True}">
@@ -58,24 +57,24 @@
                 <TextBlock Style="{StaticResource Heading}" Text="{l:Loc GitManager.NewRepo}"/>
                 <TextBlock Style="{StaticResource Detail}" Text="{l:Loc GitManager.NewRepoHint}" Margin="0,8,0,0"/>
                 <DockPanel Margin="0,14,0,0">
-                    <Button DockPanel.Dock="Right" local:HostStyle.Layer="{StaticResource Command}" Content="{l:Loc GitManager.AccountTools}" Command="{Binding ActionCommand}" CommandParameter="Account"/>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Command}" Content="{l:Loc GitManager.AccountTools}" Command="{Binding ActionCommand}" CommandParameter="Account"/>
                     <StackPanel>
                         <TextBlock Text="{Binding CliTitle}" FontWeight="SemiBold"/>
                         <TextBlock Style="{StaticResource Path}" Text="{Binding CliAccount}" Margin="0,3,0,0" Visibility="{Binding HasCli, Converter={StaticResource Show}}"/>
                     </StackPanel>
                 </DockPanel>
                 <TextBlock Style="{StaticResource Label}" Text="{l:Loc GitManager.RepoName}"/>
-                <TextBox local:HostStyle.Layer="{StaticResource Field}" Text="{Binding RepositoryName, UpdateSourceTrigger=PropertyChanged}" MaxLength="100"/>
+                <TextBox Style="{StaticResource Field}" Text="{Binding RepositoryName, UpdateSourceTrigger=PropertyChanged}" MaxLength="100"/>
                 <CheckBox IsChecked="{Binding PublicRepo}" Margin="0,14,0,0"><TextBlock TextWrapping="Wrap" Text="{l:Loc GitManager.PublicRepo}"/></CheckBox>
                 <StackPanel Visibility="{Binding Root, Converter={StaticResource Show}}">
                     <CheckBox x:Name="LinkRepo" IsChecked="{Binding LinkCreated}" Margin="0,12,0,0"><TextBlock TextWrapping="Wrap" Text="{l:Loc GitManager.LinkCreated}"/></CheckBox>
                     <DockPanel Margin="0,8,0,0" Visibility="{Binding IsChecked, ElementName=LinkRepo, Converter={StaticResource Show}}">
                         <TextBlock Text="{l:Loc GitManager.RemoteAlias}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                        <TextBox local:HostStyle.Layer="{StaticResource Field}" Text="{Binding RepoAlias, UpdateSourceTrigger=PropertyChanged}" MaxLength="64"/>
+                        <TextBox Style="{StaticResource Field}" Text="{Binding RepoAlias, UpdateSourceTrigger=PropertyChanged}" MaxLength="64"/>
                     </DockPanel>
                 </StackPanel>
-                <Button HorizontalAlignment="Left" Margin="0,16,0,0" local:HostStyle.Layer="{StaticResource Primary}" Content="{l:Loc GitManager.CreateRepo}" Command="{Binding ActionCommand}" CommandParameter="CreateRepo" IsEnabled="{Binding HasCli}"/>
-                <TextBox IsReadOnly="True" local:HostStyle.Layer="{StaticResource Field}" Margin="0,12,0,0" Text="{Binding CreatedUrl, Mode=OneWay}" Visibility="{Binding HasCreated, Converter={StaticResource Show}}"/>
+                <Button HorizontalAlignment="Left" Margin="0,16,0,0" Style="{StaticResource Primary}" Content="{l:Loc GitManager.CreateRepo}" Command="{Binding ActionCommand}" CommandParameter="CreateRepo" IsEnabled="{Binding HasCli}"/>
+                <TextBox IsReadOnly="True" Style="{StaticResource Field}" Margin="0,12,0,0" Text="{Binding CreatedUrl, Mode=OneWay}" Visibility="{Binding HasCreated, Converter={StaticResource Show}}"/>
             </StackPanel>
         </ScrollViewer>
         <DockPanel Visibility="{Binding LargeFiles, Converter={StaticResource Show}}">
@@ -84,17 +83,17 @@
                 <TextBlock Style="{StaticResource Detail}" Text="{l:Loc GitManager.MissingLfs}" Visibility="{Binding NoLfs, Converter={StaticResource Show}}" Margin="0,9,0,0"/>
                 <StackPanel Visibility="{Binding HasLfs, Converter={StaticResource Show}}">
                     <TextBlock Style="{StaticResource Detail}" Text="{l:Loc GitManager.LfsIntro}" Margin="0,7,0,0"/>
-                    <Button HorizontalAlignment="Left" Visibility="{Binding NeedEnable, Converter={StaticResource Show}}" Margin="0,10,0,0" local:HostStyle.Layer="{StaticResource Primary}" Command="{Binding ActionCommand}" CommandParameter="EnableLfs" Content="{l:Loc GitManager.EnableLfs}"/>
+                    <Button HorizontalAlignment="Left" Visibility="{Binding NeedEnable, Converter={StaticResource Show}}" Margin="0,10,0,0" Style="{StaticResource Primary}" Command="{Binding ActionCommand}" CommandParameter="EnableLfs" Content="{l:Loc GitManager.EnableLfs}"/>
                     <TextBlock Style="{StaticResource Label}" Text="{l:Loc GitManager.LfsRules}"/>
                     <TextBlock Text="{Binding Patterns}" Style="{StaticResource Path}"/>
                     <DockPanel Margin="0,8,0,0" IsEnabled="{Binding LfsActive}">
-                        <Button DockPanel.Dock="Right" local:HostStyle.Layer="{StaticResource Command}" Margin="8,0,0,0" Content="{l:Loc GitManager.StopType}" Command="{Binding ActionCommand}" CommandParameter="UntrackType"/>
-                        <Button DockPanel.Dock="Right" local:HostStyle.Layer="{StaticResource Command}" Margin="8,0,0,0" Content="{l:Loc GitManager.StartType}" Command="{Binding ActionCommand}" CommandParameter="TrackType"/>
-                        <TextBox local:HostStyle.Layer="{StaticResource Field}" Text="{Binding FileType, UpdateSourceTrigger=PropertyChanged}" MaxLength="33"/>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Command}" Margin="8,0,0,0" Content="{l:Loc GitManager.StopType}" Command="{Binding ActionCommand}" CommandParameter="UntrackType"/>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Command}" Margin="8,0,0,0" Content="{l:Loc GitManager.StartType}" Command="{Binding ActionCommand}" CommandParameter="TrackType"/>
+                        <TextBox Style="{StaticResource Field}" Text="{Binding FileType, UpdateSourceTrigger=PropertyChanged}" MaxLength="33"/>
                     </DockPanel>
                     <Border Style="{StaticResource Divider}"/>
                     <DockPanel Margin="0,0,0,6">
-                        <Button DockPanel.Dock="Right" local:HostStyle.Layer="{StaticResource Command}" Content="{Binding DownloadLabel}" Command="{Binding ActionCommand}" CommandParameter="Download" IsEnabled="{Binding CanDownload}"/>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Command}" Content="{Binding DownloadLabel}" Command="{Binding ActionCommand}" CommandParameter="Download" IsEnabled="{Binding CanDownload}"/>
                         <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding FileStats}" VerticalAlignment="Center"/>
                     </DockPanel>
                 </StackPanel>

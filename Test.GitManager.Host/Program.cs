@@ -112,13 +112,13 @@ internal static class Program
                 foreach (var nested in Buttons(child)) yield return nested;
             }
         }
-        void Shot(FrameworkElement content, string name, int width = 310, int height = 275)
+        BitmapSource Shot(FrameworkElement content, string name, int width = 310, int height = 275, bool waitForIdle = true)
         {
             var box = new Border { Background = (Brush)app.FindResource("App.Background"), Child = content, Width = width, Height = height };
             box.Measure(new Size(width, height));
             box.Arrange(new Rect(0, 0, width, height));
             box.UpdateLayout();
-            Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ApplicationIdle, new Action(() => { }));
+            if (waitForIdle) Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ApplicationIdle, new Action(() => { }));
             box.UpdateLayout();
             if (name is "remote" or "remote-light")
             {
@@ -139,7 +139,38 @@ internal static class Program
             using var file = File.Create(Path.Combine(output, name + ".png"));
             encoder.Save(file);
             box.Child = null;
+            return bitmap;
         }
+        void CheckSidebarTabs(string theme)
+        {
+            var type = panel.ViewType.Assembly.GetType("Editors.GitManager.SidebarTabs", true)!;
+            var tabs = (TabControl)Activator.CreateInstance(type, nonPublic: true)!;
+            var items = tabs.Items.Cast<TabItem>().ToArray();
+            Check(items.Length == 2 && tabs.SelectedIndex == 0);
+            for (int selected = 0; selected < items.Length; selected++)
+            {
+                tabs.SelectedIndex = selected;
+                var image = Shot(tabs, $"sidebar-{theme}-{selected}", 320, 32);
+                Check(items[selected].IsSelected && !items[1 - selected].IsSelected);
+                Check(items[0].ActualWidth == items[1].ActualWidth && items[0].ActualWidth > 0);
+                foreach (var item in items)
+                {
+                    Check(item.Focusable && item.FocusVisualStyle == null);
+                    // Sample the full height away from the label, including the last row of pixels.
+                    var key = item.IsSelected ? "ABrush.Tone7.Background.Selected" : "TabItem.Static.Background";
+                    var color = ((SolidColorBrush)app.FindResource(key)).Color;
+                    uint argb = (uint)(color.A << 24 | color.R << 16 | color.G << 8 | color.B);
+                    var point = item.TranslatePoint(new Point(4, 0), tabs);
+                    var scale = image.DpiX / 96;
+                    var stripe = new Int32Rect((int)(point.X * scale), (int)((point.Y + tabs.Margin.Top) * scale),
+                        1, (int)(item.ActualHeight * scale));
+                    var pixels = new uint[stripe.Height];
+                    image.CopyPixels(stripe, pixels, 4, 0);
+                    if (!pixels.All(p => p == argb)) throw new Exception($"Unexpected sidebar tab border or fill in {theme}, selected tab {selected}.");
+                }
+            }
+        }
+        CheckSidebarTabs("dark");
         Shot(view, "idle", 275, 220);
         // Layout-only fixture for an unavailable executable. Install behavior is tested with a fake installer.
         var missing = View();
@@ -197,8 +228,7 @@ internal static class Program
             if (expected != null && list.ItemContainerGenerator.ContainerFromItem(expected) is ListBoxItem row)
             {
                 Check(row.IsSelected);
-                if (row.Template.FindName("Marker", row) is not Border { Visibility: Visibility.Visible })
-                    throw new Exception("Selection marker missing on " + name);
+                Check(row.Template.FindName("Marker", row) == null && row.BorderThickness == new Thickness(0) && row.FocusVisualStyle == null);
             }
         }
         void Command(string key, object? arg = null)
@@ -266,7 +296,19 @@ internal static class Program
         Command("RefreshCommand");
         Check(Rows(model, "Staged").Length == 1 && Rows(model, "Work").Length == 2);
         model.GetType().GetProperty("Message")!.SetValue(model, "提高玉龙卫的护甲");
-        Shot(view, "changes", 335, 555);
+        Shot(view, "changes", 335, 695);
+        // Hold the same busy state used by the local manager without showing a desktop window.
+        var close = new TaskCompletionSource();
+        var operation = (Task)model.GetType().GetMethod("Perform", BindingFlags.NonPublic | BindingFlags.Instance)!
+            .Invoke(model, new object[] { (Func<Task>)(() => close.Task) })!;
+        Shot(view, "changes-busy", 335, 695);
+        var rowButtons = Buttons(view).Where(b => b.Command == Value("ToggleCommand") || b.Command == Value("DiffCommand")).ToArray();
+        Check(rowButtons.Length == 6 && rowButtons.All(b => !b.IsEnabled &&
+            b.FindResource("Button.Disabled.Background") is SolidColorBrush { Color.A: 0 }));
+        close.SetResult();
+        Pump(() => !operation.IsCompleted);
+        operation.GetAwaiter().GetResult();
+        Check(Value("CanRead") is true && Value("CanWrite") is true);
         void Diff(object? fileChange, string name)
         {
             var type = panel.ViewType.Assembly.GetType("Editors.GitManager.DiffModel", true)!;
@@ -331,6 +373,7 @@ internal static class Program
         Shot(view, "warning", 275, 560);
         Theme("Light");
         loc.LoadLanguage("en");
+        CheckSidebarTabs("light");
         editors.CurrentEditorsList.Clear();
         for (int i = 0; i < 3; i++)
         {
@@ -401,6 +444,13 @@ internal static class Program
             }
             RemoteAction("Refresh");
             Check(Prop(remote, "Empty") is true);
+            var remoteList = (ListBox)remoteView.FindName("RemoteList");
+            ((ICommand)Prop(remote, "ActionCommand")!).Execute("Refresh");
+            Shot(remoteView, "remote-refresh", 840, 490, waitForIdle: false);
+            Check(!remoteList.IsEnabled && remoteList.FindResource("ListBox.Disabled.Background") is SolidColorBrush { Color.A: 0 });
+            Pump(() => Prop(remote, "Busy") is true);
+            Check(remoteList.IsEnabled && Prop(remote, "Error") is false);
+            Console.WriteLine("PASS: file actions and remote list stay disabled with transparent backgrounds while busy.");
             RemoteAction("Add");
             remote.GetType().GetProperty("Address")!.SetValue(remote, "https://github.com/example/JadeGuard");
             Shot(remoteView, "remote-add", 840, 490);
@@ -437,7 +487,10 @@ internal static class Program
                 Check(Prop(vm, "Reviewing") is true && (string?)Prop(vm, "ApplyLabel") == "开始合并");
             }
             ShowIncoming(remote);
+            var reviewCommits = (ListBox)remoteView.FindName("ReviewCommits");
+            reviewCommits.SelectedIndex = 0;
             Shot(remoteView, "remote-review", 840, 490);
+            CheckSelection(remoteView, "ReviewCommits", Rows(Prop(remote, "Plan")!, "Commits")[0]);
             CheckSelection(remoteView, "ReviewFiles", Prop(remote, "ReviewFile"));
             Check(Prop(remote, "ReviewFile") != null);
             RemoteAction("List");
@@ -506,7 +559,7 @@ internal static class Program
             Check(ReferenceEquals(page, Rows(manager, "Pages").Single(p => Prop(p, "Active") is true)));
             var clicked = tabs.Single(b => ReferenceEquals(b.CommandParameter, page));
             var face = (Border)clicked.Template.FindName("Face", clicked);
-            var selectedBrush = app.TryFindResource("Appearance.Surface.Control") ?? app.FindResource("TabItem.Selected.Background");
+            var selectedBrush = app.FindResource("TabItem.Selected.Background");
             Check(Equals(face.Background, selectedBrush));
             Check(ReferenceEquals(targets, Prop(manager, "Targets")) && ReferenceEquals(files, Prop(manager, "Files")));
             foreach (var name in new[] { "TargetList", "FileList" })
@@ -525,7 +578,7 @@ internal static class Program
             Prop(item, "Id")!.ToString() == id && Prop(item, "Enabled") is true), failure);
         void SelectTarget(string name) => Set("Selected", Rows(manager, "Targets").Single(item => (string?)Prop(item, "Name") == name));
         var cleanPanel = View();
-        Shot(cleanPanel, "clean", 355, 390);
+        Shot(cleanPanel, "clean", 355, 525);
         void CheckManagerButton(int conflicts)
         {
             var button = Buttons(cleanPanel).Single(b => b.Command == Value("ManageCommand"));
@@ -537,8 +590,7 @@ internal static class Program
             Check(Equals(button.ToolTip, conflicts == 0 ? null : string.Format(loc.Get("GitManager.ConflictCount"), conflicts)));
         }
         Check((string?)Value("Revision") == (string?)Prop(manager, "Revision"));
-        var environment = (Expander)cleanPanel.FindName("EnvironmentDetails");
-        Check(!environment.IsExpanded);
+        var environment = (StackPanel)cleanPanel.FindName("EnvironmentDetails");
         var scroll = (ScrollViewer)cleanPanel.FindName("PanelScroll");
         var body = (Panel)cleanPanel.FindName("PanelBody");
         var panelHost = new Border { Child = cleanPanel, Width = 355, Height = 390 };
@@ -553,61 +605,24 @@ internal static class Program
             }
         }
         LayoutPanel();
-        // The host can construct the sidebar before a theme plugin adds its styles.
-        // Check the same live controls as an overlay is added, removed and re-applied.
-        var manage = Buttons(cleanPanel).Single(b => b.Command == Value("ManageCommand"));
         var changeList = body.Children.OfType<UserControl>().Single(c => c.GetType().Name == "ChangeList");
         var subject = (TextBox)changeList.FindName("Subject");
-        var buttonTemplate = manage.Template;
-        var fieldTemplate = subject.Template;
-        var overlay = (ResourceDictionary)XamlReader.Parse("""
-            <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-                <Style TargetType="Button">
-                    <Setter Property="Template"><Setter.Value>
-                        <ControlTemplate TargetType="Button">
-                            <Border x:Name="Face" CornerRadius="5"><ContentPresenter/></Border>
-                        </ControlTemplate>
-                    </Setter.Value></Setter>
-                </Style>
-                <Style TargetType="TextBox">
-                    <Setter Property="Template"><Setter.Value>
-                        <ControlTemplate TargetType="TextBox">
-                            <Border x:Name="Face" CornerRadius="5"><ScrollViewer x:Name="PART_ContentHost"/></Border>
-                        </ControlTemplate>
-                    </Setter.Value></Setter>
-                </Style>
-            </ResourceDictionary>
-            """);
-        for (var cycle = 0; cycle < 2; cycle++)
-        {
-            // This detached preview has no Window to propagate application resource changes.
-            panelHost.Resources.MergedDictionaries.Add(overlay);
-            LayoutPanel();
-            foreach (var control in new Control[] { manage, subject })
-            {
-                control.ApplyTemplate();
-                if (control.Template.FindName("Face", control) is not Border face || face.CornerRadius != new CornerRadius(5))
-                    throw new Exception($"Late theme missing on {control.GetType().Name} in cycle {cycle}.");
-            }
-            CheckManagerButton(0);
-            panelHost.Resources.MergedDictionaries.Remove(overlay);
-            LayoutPanel();
-            Check(manage.Template == buttonTemplate && subject.Template == fieldTemplate);
-        }
-        Console.WriteLine("PASS: existing Git buttons and fields follow a late theme and restore native templates.");
+        Check(environment.Visibility == Visibility.Visible && environment.ActualHeight > 0);
+        Check(subject.Visibility == Visibility.Visible && subject.ActualHeight > 0 && subject.Text == "");
+        Check(changeList.Content is Panel changesPanel && !changesPanel.Children.OfType<Expander>().Any());
+        Console.WriteLine("PASS: commit message and Git details stay visible with a clean working tree.");
         panelHost.Height = Math.Ceiling(scroll.ExtentHeight) + 5;
         LayoutPanel();
         var width = body.ActualWidth;
         CheckManagerButton(0);
         Check(width > 0 && scroll.ScrollableHeight == 0);
-        environment.IsExpanded = true;
+        panelHost.Height -= 80;
         LayoutPanel();
         Check(scroll.ScrollableHeight > 0 && width == body.ActualWidth);
         scroll.ScrollToEnd();
         LayoutPanel();
         Check(scroll.VerticalOffset > 0);
-        environment.IsExpanded = false;
+        panelHost.Height += 80;
         LayoutPanel();
         Check(scroll.ScrollableHeight == 0 && width == body.ActualWidth);
         Console.WriteLine("PASS: constant content width when the vertical scrollbar appears and disappears.");
